@@ -20,8 +20,9 @@ const DropdownBox = (props) => {
                 <Text style={styles.text}>{props.title}</Text>
 
                 {props.itemarray.length > initialAmount && (
-                    <View style={styles.arrow}>
-                        <Pressable onPress={() => setIsDown(!isDown)}>
+                    <View style={[styles.arrow]}>
+                        <Pressable onPress={() => setIsDown(!isDown)} style={{flexDirection: 'row', alignItems: 'center', borderWidth: 3, backgroundColor: 'cyan', borderRadius: 5}}>
+                            <Text>Extend</Text>
                             <AntDesign name={ isDown ? "arrow-right" : "arrow-down"} size={30}/>
                         </Pressable>
                     </View>
@@ -30,7 +31,7 @@ const DropdownBox = (props) => {
             </View>
                 <FlatList data ={visibleItems} numColumns={initialAmount} keyExtractor={(item, index) => item.name || index.toString()}
                     renderItem={({item}) => (
-                        <Pressable style={({pressed}) => pressed && styles.buttonPressed} onPress={() => props.onSelect(props.title ==="Skin Tone" ? item.name : item)}>
+                        <Pressable style={({pressed}) => [styles.imageButton, pressed && styles.buttonPressed]} onPress={() => props.onSelect(props.title ==="Skin Tone" ? item.name : item)}>
                             <Image source={item.source} style={styles.image} resizeMode="contain"/>
                         </Pressable>
                     )}/>
@@ -65,9 +66,15 @@ const styles= StyleSheet.create({
     text: {
         fontSize: 24,
     },
+    imageButton: {
+        width: 50,
+        height: 75,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
     image: {
         width: 50,
-        height: 75
+        height: 75,
     },
     border: {
         borderWidth: 3, 

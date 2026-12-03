@@ -27,9 +27,45 @@ const skinToneOptions = [
     {name: "#3D2922", source: require("../../assets/SkinTones/skin_tone_very_deep_3D2922.png")},
 ]
 
+//Same with the rest, can replace as well
+const hairStyleOptions = [
+    {name: "Hair01", source: require("../../assets/Hairs/01_hair.png")},
+    {name: "Hair02", source: require("../../assets/Hairs/02_hair.png")},
+    {name: "Hair03", source: require("../../assets/Hairs/03_hair.png")},
+    {name: "Hair04", source: require("../../assets/Hairs/04_hair.png")},
+    {name: "Hair05", source: require("../../assets/Hairs/05_hair.png")},
+    {name: "Hair06", source: require("../../assets/Hairs/06_hair.png")},
+    {name: "Hair07", source: require("../../assets/Hairs/07_hair.png")},
+    {name: "Hair08", source: require("../../assets/Hairs/08_hair.png")},
+    {name: "Hair09", source: require("../../assets/Hairs/09_hair.png")},
+    {name: "Hair10", source: require("../../assets/Hairs/10_hair.png")},
+    {name: "Hair11", source: require("../../assets/Hairs/11_hair.png")},
+    {name: "Hair12", source: require("../../assets/Hairs/12_hair.png")},
+    {name: "Hair13", source: require("../../assets/Hairs/13_hair.png")},
+    {name: "Hair14", source: require("../../assets/Hairs/14_hair.png")},    
+    {name: "Hair15", source: require("../../assets/Hairs/15_hair.png")}, 
+    {name: "Hair16", source: require("../../assets/Hairs/16_hair.png")}, 
+    {name: "Hair17", source: require("../../assets/Hairs/17_hair.png")}, 
+
+    {name: "Hair19", source: require("../../assets/Hairs/19_hair.png")}, 
+
+    {name: "Hair22", source: require("../../assets/Hairs/22_hair.png")}, 
+    {name: "Hair23", source: require("../../assets/Hairs/23_hair.png")}, 
+
+    {name: "Hair25", source: require("../../assets/Hairs/25_hair.png")}, 
+    {name: "Hair26", source: require("../../assets/Hairs/26_hair.png")}, 
+    {name: "Hair27", source: require("../../assets/Hairs/27_hair.png")}, 
+    {name: "Hair28", source: require("../../assets/Hairs/28_hair.png")}, 
+    {name: "Hair29", source: require("../../assets/Hairs/29_hair.png")}, 
+    {name: "Hair41", source: require("../../assets/Hairs/41_hair.png")}, 
+
+]
+
+
 const customizationOptions = [
     {id: "bodyType", title: "Body Type", items: bodyTypeOptions},
     {id: "skinTone", title: "Skin Tone", items: skinToneOptions},
+    {id: 'hairStyle', title: "Hair Style", items: hairStyleOptions},
     //Two duplicates to test FlatList can replace later with the other options
     //{id: "skinTone", title: "Skin Tone", items: skinToneOptions},
     //{id: "skinTone", title: "Skin Tone", items: skinToneOptions}
@@ -69,7 +105,8 @@ const StartScreen = () => {
             whatToDisplay = <>
             <View style ={styles.container}>
 
-                <Text style ={styles.text}>Insert Cafe Cart</Text>
+                //Placeholder cafe cart image. Replace whenever the actual one is ready.
+                <Image source={require("../../assets/pngtree-coffee-cart-vector-png-image_13797154.png")} style ={styles.startImage} resizeMode='contain'/>
 
                 <Pressable onPress={() => setGameState(Character_Creation_Menu)}>
                     <Text style={styles.playButton}>Start Game!</Text>
@@ -96,7 +133,8 @@ const StartScreen = () => {
                     {character.bodyType && (
                         <View style={styles.characterPreview}>
                             <Image source={character.bodyType.mask} style={[styles.characterImage, {tintColor: character.skinTone}]} resizeMode='contain'/>
-                            <Image source={character.bodyType.source} style={[styles.characterImage, {zIndex: 1}]} resizeMode='contain'/>                            
+                            <Image source={character.bodyType.source} style={[styles.characterImage, {zIndex: 1}]} resizeMode='contain'/>    
+                            <Image source={character.hairStyle.source} style={styles.hair}/>                 
                         </View>
 
                     )}
@@ -121,13 +159,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDBA90',
     alignItems: 'center',
     //Change when theres an actual image avaliable instead of text
-    justifyContent: 'space-between',
+    justifyContent: 'center',
+  },
+  startImage:{
+    width: '100%',
+    height: '90%',
   },
   playButton:{
     borderWidth: 5,
     borderColor: '#D28A8C',
     backgroundColor: '#EEBEC6',
     fontSize: 40,
+    
   },
   text: {
     fontSize: 40
@@ -159,5 +202,13 @@ const styles = StyleSheet.create({
     height:400,
     position: 'relative'
   },
+  hair: {
+    width: 50,
+    height: 50,
+    position: 'absolute',
+    left: 99,
+    top: 20,
+    zIndex: 2
+  }
 
 });
