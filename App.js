@@ -9,24 +9,29 @@ import Park from './src/screens/Park';
 import Cart from './src/screens/Cart';
 import Grocery from './src/screens/Grocery';
 import Kitchen from './src/screens/Kitchen';
+import { CharacterCreateProvider } from './src/contexts/CharacterCreateContext';
 const Stack = createNativeStackNavigator();
 
 export default function App(){
   return(
     <>
 
+
       <StatusBar style = "auto" />
-      <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={Home} />
-        <Stack.Screen name="StartScreen" component={StartScreen} />
-        <Stack.Screen name="Town" component={Town} />
-        <Stack.Screen name="Park" component={Park} />
-        <Stack.Screen name="Cart" component={Cart} />
-        <Stack.Screen name="Grocery" component={Grocery} />
-        <Stack.Screen name="Kitchen" component={Kitchen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+
+      <CharacterCreateProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Home">
+            <Stack.Screen name="Home" component={Home} />
+            <Stack.Screen name="StartScreen" component={StartScreen} />
+            <Stack.Screen name="Town" component={Town} />
+            <Stack.Screen name="Park" component={Park} />
+            <Stack.Screen name="Cart" component={Cart} />
+            <Stack.Screen name="Grocery" component={Grocery} />
+            <Stack.Screen name="Kitchen" component={Kitchen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </CharacterCreateProvider>
     </>
   );
 }
