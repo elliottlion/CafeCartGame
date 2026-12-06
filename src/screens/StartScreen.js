@@ -1,7 +1,7 @@
 //a simple login and start game
 import { StatusBar } from 'expo-status-bar';
 import {useState, useRef, useContext} from 'react';
-import { StyleSheet, Text, View, Pressable, Image, FlatList } from 'react-native';
+import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput } from 'react-native';
 import DropdownBox from '../components/CCDropDownBoxes';
 import ViewShot from 'react-native-view-shot'
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
@@ -31,7 +31,7 @@ const skinToneOptions = [
     {name: "#3D2922", source: require("../../assets/SkinTones/skin_tone_very_deep_3D2922.png")},
 ]
 
-//Same with the rest, can replace as well
+//Same with the rest, can replace as well (made with ai)
 //Some hair numbers are missing because they didn't work with the same absolute position
 const hairStyleOptions = [
     {name: "Hair01", source: require("../../assets/Hairs/01_hair.png")},
@@ -62,15 +62,68 @@ const hairStyleOptions = [
     {name: "Hair41", source: require("../../assets/Hairs/41_hair.png")}, 
 
 ]
+//cam replace made with ai
+const characterFacesOptions = [
+    {name: "Face01", source: require("../../assets/characterFaces/face_features_01.png") },
+    {name: "Face02", source: require("../../assets/characterFaces/face_features_02.png") },
+    {name: "Face03", source: require("../../assets/characterFaces/face_features_03.png") },
+    {name: "Face04", source: require("../../assets/characterFaces/face_features_04.png") },
+    {name: "Face05", source: require("../../assets/characterFaces/face_features_05.png") },
+    {name: "Face06", source: require("../../assets/characterFaces/face_features_06.png") },
+    {name: "Face07", source: require("../../assets/characterFaces/face_features_07.png") },
+    {name: "Face08", source: require("../../assets/characterFaces/face_features_08.png") },
+    {name: "Face09", source: require("../../assets/characterFaces/face_features_09.png") },
+    {name: "Face10", source: require("../../assets/characterFaces/face_features_10.png") },
+    {name: "Face12", source: require("../../assets/characterFaces/face_features_12.png") },
+    {name: "Face13", source: require("../../assets/characterFaces/face_features_13.png") },
+    {name: "Face14", source: require("../../assets/characterFaces/face_features_14.png") },
+    {name: "Face15", source: require("../../assets/characterFaces/face_features_15.png") },
+    {name: "Face16", source: require("../../assets/characterFaces/face_features_16.png") },
+    {name: "Face17", source: require("../../assets/characterFaces/face_features_17.png") },
+    {name: "Face18", source: require("../../assets/characterFaces/face_features_18.png") },
+    {name: "Face19", source: require("../../assets/characterFaces/face_features_19.png") },
+    {name: "Face20", source: require("../../assets/characterFaces/face_features_20.png") },
+    {name: "Face21", source: require("../../assets/characterFaces/face_features_21.png") },
+    {name: "Face22", source: require("../../assets/characterFaces/face_features_22.png") },
+    {name: "Face24", source: require("../../assets/characterFaces/face_features_24.png") },
+    {name: "Face25", source: require("../../assets/characterFaces/face_features_25.png") },
+    {name: "Face26", source: require("../../assets/characterFaces/face_features_26.png") },
+    {name: "Face27", source: require("../../assets/characterFaces/face_features_27.png") },
+    {name: "Face28", source: require("../../assets/characterFaces/face_features_28.png") },
+    {name: "Face29", source: require("../../assets/characterFaces/face_features_29.png") },
+    {name: "Face30", source: require("../../assets/characterFaces/face_features_30.png") },
+    {name: "Face31", source: require("../../assets/characterFaces/face_features_31.png") },
+    {name: "Face32", source: require("../../assets/characterFaces/face_features_32.png") },
+    {name: "Face33", source: require("../../assets/characterFaces/face_features_33.png") },
+    {name: "Face34", source: require("../../assets/characterFaces/face_features_34.png") },
+    {name: "Face35", source: require("../../assets/characterFaces/face_features_35.png") },
+    {name: "Face36", source: require("../../assets/characterFaces/face_features_36.png") },
+    {name: "Face38", source: require("../../assets/characterFaces/face_features_38.png") },
+    {name: "Face40", source: require("../../assets/characterFaces/face_features_40.png") },
+    {name: "Face41", source: require("../../assets/characterFaces/face_features_41.png") },
+    {name: "Face43", source: require("../../assets/characterFaces/face_features_43.png") },
+    {name: "Face45", source: require("../../assets/characterFaces/face_features_45.png") },
+    {name: "Face46", source: require("../../assets/characterFaces/face_features_46.png") },
 
-
+]
+//can replace made with ai
+const maleClothingOptions = [
+    {name: "MaleClothing01", source: require("../../assets/MaleClothing/maleclothes_01.png")},
+    {name: "MaleClothing02", source: require("../../assets/MaleClothing/maleclothes_02.png")},
+]
+//can replace made with ai
+const femaleClothingOptions = [
+    {name: "FemaleClothing02", source: require("../../assets/FemaleClothing/femaleclothes_02.png")},
+    {name: "FemaleClothing05", source: require("../../assets/FemaleClothing/femaleclothes_05.png")},
+    {name: "FemaleClothing06", source: require("../../assets/FemaleClothing/femaleclothes_06.png")},
+]
 const customizationOptions = [
-    {id: "bodyType", title: "Body Type", items: bodyTypeOptions},
-    {id: "skinTone", title: "Skin Tone", items: skinToneOptions},
-    {id: 'hairStyle', title: "Hair Style", items: hairStyleOptions},
-    //Two duplicates to test FlatList can replace later with the other options
-    //{id: "skinTone", title: "Skin Tone", items: skinToneOptions},
-    //{id: "skinTone", title: "Skin Tone", items: skinToneOptions}
+    {id: "bodyType", title: "Body Type", category: "bodyType", items: bodyTypeOptions},
+    {id: "skinTone", title: "Skin Tone", category: "skinTone", items: skinToneOptions},
+    {id: 'hairStyle', title: "Hair Style", category: "hairStyle", items: hairStyleOptions},
+    {id: "face", title: "Faces", category: "face", items: characterFacesOptions},
+    {id: "maleClothes", title: "Male", category: "clothes", items: maleClothingOptions},
+    {id: "femaleClothes", title: "Female", category: "clothes", items: femaleClothingOptions},
 ]
 
 
@@ -81,20 +134,20 @@ const StartScreen = ({navigation}) => {
 
     //State manager for gameState
     const [gameState, setGameState] = useState(Play_Menu);
+    const [text, setText] = useState("");
 
     const characterRef = useRef(null);
     //This line below uses the data from context which if posted will print out the saved image
     //<Image source={{uri: data}} style={{width: 200, height: 300}}/>
-    const {data, changeSavedCharacterUri, data2, changeCustomizationBool} = useContext(CharacterCreateContext);
+    const {changeSavedCharacterUri, data2, changeCustomizationBool, data3, changeCharacterName} = useContext(CharacterCreateContext);
 
     //Keep track of the selected appearance options
     const [character, setCharacter] = useState({
         bodyType: null,
         skinTone: "#F6D7C3",
         hairStyle: null,
-        eyeShape: null,
-        mouth: null,
-        nose: null,
+        face: null,
+        clothes: null,
     });
 
     //Change the currently selected appearance
@@ -148,7 +201,7 @@ const StartScreen = ({navigation}) => {
 
                 <View style={styles.customizationSection}>
                     <FlatList data={customizationOptions} keyExtractor={(item) => item.id} renderItem={({item}) => (
-                        <DropdownBox title={item.title} itemarray={item.items} onSelect={(selectedItem) => onSelect(item.id, selectedItem)}/>
+                        <DropdownBox title={item.title} itemarray={item.items} onSelect={(selectedItem) => onSelect(item.category, selectedItem)}/>
                         )
                     }/>
                 </View>
@@ -162,6 +215,14 @@ const StartScreen = ({navigation}) => {
                             {character.hairStyle && (
                                 <Image source={character.hairStyle.source} style={styles.hair}/>    
                             )}
+                            {character.face && (
+                                <Image source={character.face.source} style={styles.face}/>
+                            )}
+                            {character.clothes && (
+                                <Image source={character.clothes.source} style={styles.clothes}/>
+                            )}
+                            
+
      
                         </ViewShot> 
 
@@ -170,7 +231,6 @@ const StartScreen = ({navigation}) => {
                             //setFinishedCustomization(true);
                             //console.log(data);
                             //navigation.navigate('Home');
-                            changeCustomizationBool(true);
                             console.log(data2);
                             setGameState(Name_Menu)
                             }} style={styles.saveButton}>
@@ -188,9 +248,25 @@ const StartScreen = ({navigation}) => {
 
             case(Name_Menu):
                 whatToDisplay = <>
-                
-                
+            <View style={styles.container}>
+                <TextInput
+                    style={styles.input}
+                    autoCapitalize='none'
+                    autoCorrect={false}
+                    value={text}
+                    placeholder='Enter Character Name'
+                    onChangeText={(newText) => setText(newText)}
+                    onSubmitEditing={() => changeCharacterName(text)}
+                />
 
+                <Pressable style={styles.confirmButton} onPress={() => {
+                    changeCharacterName(text)
+                    changeCustomizationBool(true);
+                    navigation.navigate('Home');
+                }}>
+                    <Text >Confirm Name</Text>
+                </Pressable>
+            </View>     
                 </>
     }
     
@@ -228,7 +304,8 @@ const styles = StyleSheet.create({
   },
   customizationSection: {
     flex: 1,
-    alignItems: 'center'
+    alignItems: 'center',
+    
   },
   displaySection: {
     flex: 1,
@@ -256,11 +333,51 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 107,
     top: 5,
-    zIndex: 2
+    zIndex: 3
   },
   saveButtonText: {
     width: 100,
-    height: 100,
+    height: 40,
+    borderWidth: 1,
+    borderRadius: 10,
+    margin: 30,
+    alignContent: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'cyan',
+  },
+  input: {
+    height: 45,
+    width: '80%',
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  confirmButton: {
+    borderWidth: 1,
+    borderRadius: 10,
+    width: 100,
+    height: 50,
+    alignItems: 'center',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: 40
+  },
+  face: {
+    position: 'absolute',
+    width: 20,
+    height: 25,
+    zIndex: 2,
+    top: 21,
+    left: 115,
+  },
+    clothes: {
+    position: 'absolute',
+    width: 200,
+    height: 275,
+    zIndex: 2,
+    top: 0,
+    left: 25,
+    resizeMode: 'contain'
   }
 
 });
