@@ -1,11 +1,12 @@
 //a simple login and start game
 import { StatusBar } from 'expo-status-bar';
 import {useState, useRef, useContext} from 'react';
-import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput } from 'react-native';
+import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput, ScrollView } from 'react-native';
 import DropdownBox from '../components/CCDropDownBoxes';
 import ViewShot from 'react-native-view-shot'
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
 import CharacterCreate from './CharacterCreate';
+import { saveGame } from '../storage/saveGame';
 
 
 const Play_Menu = "StartScreen";
@@ -133,13 +134,16 @@ const customizationOptions = [
 const StartScreen = ({navigation}) => {
 
     //State manager for gameState
-    const [gameState, setGameState] = useState(Play_Menu);
+    //Starts on character creation because Home's "New Game" button brings you here.
+    //(The old Play_Menu title screen moved to Home.js; its case below is no longer reached.)
+    const [gameState, setGameState] = useState(Character_Creation_Menu);
     const [text, setText] = useState("");
 
     const characterRef = useRef(null);
     //This line below uses the data from context which if posted will print out the saved image
     //<Image source={{uri: data}} style={{width: 200, height: 300}}/>
-    const {changeSavedCharacterUri, data2, changeCustomizationBool, data3, changeCharacterName} = useContext(CharacterCreateContext);
+    //data = saved character picture URI, data2 = finished customizing?, data3 = character name
+    const {data, changeSavedCharacterUri, data2, changeCustomizationBool, data3, changeCharacterName} = useContext(CharacterCreateContext);
 
     //Keep track of the selected appearance options
     const [character, setCharacter] = useState({
@@ -177,15 +181,12 @@ const StartScreen = ({navigation}) => {
     switch(gameState){
 
         case(Play_Menu):
-            //Currently displays just a basic text and button to go to next screen for now as placeholder
-            //Needs the cart image in the background when made and then safeareacontext for the button probably
             whatToDisplay = <>
             <View style ={styles.container}>
 
-                {/*Placeholder cafe cart image. Replace whenever the actual one is ready.*/}
                 <Image source={require("../../assets/pngtree-coffee-cart-vector-png-image_13797154.png")} style ={styles.startImage} resizeMode='contain'/>
 
-                <Pressable onPress={() => data2 ? navigation.navigate('Home') : setGameState(Character_Creation_Menu)}>
+                <Pressable onPress={() => data2 ? navigation.popTo('Home') : setGameState(Character_Creation_Menu)}>
                     <Text style={styles.playButton}>Start Game!</Text>
                 </Pressable>
 
@@ -194,7 +195,6 @@ const StartScreen = ({navigation}) => {
             break;
 
         case(Character_Creation_Menu):
-        //Background color probably needs to be changed as well but this section displays the top half as the customization options and then the bottom as a preview
             whatToDisplay = <>
 
             <View style ={[styles.background, {backgroundColor: 'white'}]}>
@@ -248,7 +248,7 @@ const StartScreen = ({navigation}) => {
 
             case(Name_Menu):
                 whatToDisplay = <>
-            <View style={styles.container}>
+            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps='handled'>
                 <TextInput
                     style={styles.input}
                     autoCapitalize='none'
@@ -259,14 +259,21 @@ const StartScreen = ({navigation}) => {
                     onSubmitEditing={() => changeCharacterName(text)}
                 />
 
-                <Pressable style={styles.confirmButton} onPress={() => {
-                    changeCharacterName(text)
+                <Pressable style={styles.confirmButton} onPress={async () => {
+                    //Empty name? Fall back to "Player" so the game always has something to show
+                    const name = text.trim() || 'Player';
+                    changeCharacterName(name)
                     changeCustomizationBool(true);
-                    navigation.navigate('Home');
+                    //Write the new character to the phone's storage so Load Game can find it later.
+                    //(This overwrites any older save; Home warns about that before New Game.)
+                    await saveGame({ characterName: name, characterUri: data });
+                    // replace swaps this screen for the location picker, so the back arrow
+                    // there goes to Home instead of back into character creation
+                    navigation.replace('Locations');
                 }}>
                     <Text >Confirm Name</Text>
                 </Pressable>
-            </View>     
+            </ScrollView>
                 </>
     }
     

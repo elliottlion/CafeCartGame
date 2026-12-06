@@ -3,10 +3,10 @@
 
 import {Text, View, StyleSheet} from 'react-native';
 
-const CharacterCreate = (navigation) => {
+const CharacterCreate = ({ navigation }) => {
   return (
   <View style={styles.container}>
-    <Text style={styles.text}> CharacterCreate Screen</Text>;
+    <Text style={styles.text}> CharacterCreate Screen</Text>
   </View>
 );
 }

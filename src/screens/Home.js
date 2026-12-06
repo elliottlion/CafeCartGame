@@ -1,17 +1,122 @@
 //home!
 //handles day progression and initial navigation
-//where i wanna start after character creation unless we can make some cool initial screens that tell you how to play the game
-import { View, Button } from 'react-native';
+//This is the title screen: the first thing you see when the game opens.
+//It only offers two choices:
+//  New Game  -> character creation (StartScreen), then the location picker
+//  Load Game -> reads the saved game from the phone, then goes to the location picker (Locations)
+import { useState, useCallback, useContext } from 'react';
+import { View, Text, Image, Pressable, StyleSheet, Alert } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import { loadGame, hasSavedGame } from '../storage/saveGame';
 
 export default function Home({ navigation }) {
+  //Functions from the shared character context, used to put a loaded save back into the game
+  const { changeCharacterName, changeSavedCharacterUri, changeCustomizationBool } = useContext(CharacterCreateContext);
+
+  //Is there a save on the phone? Starts false until we've checked.
+  const [saveExists, setSaveExists] = useState(false);
+
+  //useFocusEffect runs every time this screen comes into view (first open AND when you come
+  //back to Home), so the Load Game button is always up to date after a new save is made.
+  useFocusEffect(
+    useCallback(() => {
+      hasSavedGame().then(setSaveExists);
+    }, [])
+  );
+
+  //New Game: if a save already exists, ask first, because finishing a new character replaces it.
+  const startNewGame = () => {
+    if (!saveExists) {
+      navigation.navigate('StartScreen');
+      return;
+    }
+    Alert.alert(
+      'Start a new game?',
+      'Your saved game will be replaced when you finish your new character.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'New Game', style: 'destructive', onPress: () => navigation.navigate('StartScreen') },
+      ]
+    );
+  };
+
+  //Load Game: read the save, copy it into the context so every screen can use it, then go pick a location.
+  const continueGame = async () => {
+    const save = await loadGame();
+    if (!save) {
+      //Shouldn't normally happen (the button is disabled without a save), but just in case
+      Alert.alert('No saved game', 'Start a New Game first.');
+      setSaveExists(false);
+      return;
+    }
+    changeCharacterName(save.characterName);
+    changeSavedCharacterUri(save.characterUri);
+    changeCustomizationBool(true);
+    navigation.navigate('Locations');
+  };
+
   return (
-    <View>
-      <Button title="Town" onPress={() => navigation.navigate('Town')} />
-      <Button title="Park" onPress={() => navigation.navigate('Park')} />
-      <Button title="Cart" onPress={() => navigation.navigate('Cart')} />
-      <Button title="Grocery" onPress={() => navigation.navigate('Grocery')} />
-      <Button title="Kitchen" onPress={() => navigation.navigate('Kitchen')} />
-      <Button title="Start Screen" onPress={() => navigation.navigate('StartScreen')} />
+    <View style={styles.container}>
+      <Text style={styles.title}>Cafe Cart</Text>
+
+      <Image
+        source={require('../../assets/pngtree-coffee-cart-vector-png-image_13797154.png')}
+        style={styles.cartImage}
+        resizeMode="contain"
+      />
+
+      <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+        onPress={startNewGame}>
+        <Text style={styles.buttonText}>New Game</Text>
+      </Pressable>
+
+      {/* disabled = can't be pressed; the faded style shows that there's nothing to load yet */}
+      <Pressable
+        disabled={!saveExists}
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, !saveExists && styles.buttonDisabled]}
+        onPress={continueGame}>
+        <Text style={styles.buttonText}>Load Game</Text>
+      </Pressable>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FDBA90',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  title: {
+    fontSize: 44,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  cartImage: {
+    width: '100%',
+    height: '50%',
+    marginBottom: 20,
+  },
+  //Same colors as the old "Start Game!" button so the look stays consistent
+  button: {
+    width: '70%',
+    alignItems: 'center',
+    paddingVertical: 12,
+    marginVertical: 8,
+    borderWidth: 5,
+    borderColor: '#D28A8C',
+    backgroundColor: '#EEBEC6',
+  },
+  buttonPressed: {
+    opacity: 0.6,
+  },
+  buttonDisabled: {
+    opacity: 0.35,
+  },
+  buttonText: {
+    fontSize: 30,
+  },
+});

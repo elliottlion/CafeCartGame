@@ -1,10 +1,16 @@
 //the cart screen
+import { useContext } from 'react';
 import {Text, View, StyleSheet} from 'react-native';
+import CharacterCreateContext from '../contexts/CharacterCreateContext';
 
-const Cart = (navigation) => {
+const Cart = ({ navigation }) => {
+  //data3 is the character name from CharacterCreateContext; "Player" if no name was entered
+  const { data3 } = useContext(CharacterCreateContext);
+  const name = data3 || 'Player';
+
   return (
   <View style={styles.container}>
-    <Text style={styles.text}> Cart Screen</Text>;
+    <Text style={styles.text}>{name} is in the Cart</Text>
   </View>
 );
 }

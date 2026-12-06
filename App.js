@@ -9,6 +9,7 @@ import Park from './src/screens/Park';
 import Cart from './src/screens/Cart';
 import Grocery from './src/screens/Grocery';
 import Kitchen from './src/screens/Kitchen';
+import Locations from './src/screens/Locations';
 import { CharacterCreateProvider } from './src/contexts/CharacterCreateContext';
 const Stack = createNativeStackNavigator();
 
@@ -22,8 +23,10 @@ export default function App(){
       <CharacterCreateProvider>
         <NavigationContainer>
           <Stack.Navigator initialRouteName="Home">
-            <Stack.Screen name="Home" component={Home} />
-            <Stack.Screen name="StartScreen" component={StartScreen} />
+            {/* Home is the title screen, so it has no header bar. The "title" option sets the text in each screen's header. */}
+            <Stack.Screen name="Home" component={Home} options={{ headerShown: false }} />
+            <Stack.Screen name="StartScreen" component={StartScreen} options={{ title: 'Create Character' }} />
+            <Stack.Screen name="Locations" component={Locations} options={{ title: 'Where to?' }} />
             <Stack.Screen name="Town" component={Town} />
             <Stack.Screen name="Park" component={Park} />
             <Stack.Screen name="Cart" component={Cart} />
