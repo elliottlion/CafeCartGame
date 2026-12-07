@@ -3,11 +3,12 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlayerCharacter from '../components/PlayerCharacter';
 
-const TOWN_IMAGE = require('../img/town.png');
-const TOWN_IMAGE_WIDTH = 96;
-const TOWN_IMAGE_HEIGHT = 32;
+const TOWN_IMAGE = require('../img/Townlarge.png');
+const MAP_COORDINATE_SCALE = 8;
+const TOWN_IMAGE_WIDTH = 96 * MAP_COORDINATE_SCALE;
+const TOWN_IMAGE_HEIGHT = 32 * MAP_COORDINATE_SCALE;
 const TOWN_IMAGE_ASPECT_RATIO = TOWN_IMAGE_WIDTH / TOWN_IMAGE_HEIGHT;
-const STARTING_MAP_X = 64.1;
+const STARTING_MAP_X = 64.1 * MAP_COORDINATE_SCALE;
 const PLAYER_BOTTOM_PADDING = 8;
 
 const Town = ({ navigation }) => {
@@ -21,11 +22,11 @@ const Town = ({ navigation }) => {
     ? ((scrollX + viewport.width / 2) * TOWN_IMAGE_WIDTH) / mapWidth
     : 0;
   const enterDestination =
-    playerMapX >= 6 && playerMapX <= 10
+    playerMapX >= 6 * MAP_COORDINATE_SCALE && playerMapX <= 10 * MAP_COORDINATE_SCALE
       ? { route: 'Park', label: 'Go to Park', accessibilityLabel: 'Go to Park' }
-      : playerMapX >= 28 && playerMapX <= 40
+      : playerMapX >= 28 * MAP_COORDINATE_SCALE && playerMapX <= 40 * MAP_COORDINATE_SCALE
         ? { route: 'Grocery', label: 'Enter', accessibilityLabel: 'Enter grocery store' }
-        : playerMapX >= 61 && playerMapX <= 67
+        : playerMapX >= 61 * MAP_COORDINATE_SCALE && playerMapX <= 67 * MAP_COORDINATE_SCALE
           ? { route: 'House', label: 'Enter', accessibilityLabel: 'Enter house' }
           : null;
 
@@ -94,7 +95,7 @@ const Town = ({ navigation }) => {
         </View>
       )}
 
-      <PlayerCharacter />
+      <PlayerCharacter height={280} />
 
       {enterDestination && (
         <View pointerEvents="box-none" style={styles.enterOverlay}>

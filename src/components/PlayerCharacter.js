@@ -4,7 +4,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
 
-export default function PlayerCharacter({ bottomOffset = 0 }) {
+export default function PlayerCharacter({ bottomOffset = 0, height = 420 }) {
   //data = the character picture, data3 = the character name
   const { data, data3 } = useContext(CharacterCreateContext);
   const insets = useSafeAreaInsets();
@@ -22,7 +22,7 @@ export default function PlayerCharacter({ bottomOffset = 0 }) {
       <Text style={styles.name}>{name}</Text>
       {/* No picture yet (e.g. an old save)? Then just the name shows */}
       {data ? (
-        <Image source={{ uri: data }} style={[styles.character, { aspectRatio }]} resizeMode="contain" />
+        <Image source={{ uri: data }} style={{ height, aspectRatio }} resizeMode="contain" />
       ) : null}
     </View>
   );
@@ -45,8 +45,5 @@ const styles = StyleSheet.create({
     textShadowColor: 'black',
     textShadowRadius: 3,
     marginBottom: 2,
-  },
-  character: {
-    height: 420,
   },
 });

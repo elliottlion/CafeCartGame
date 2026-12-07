@@ -32,7 +32,7 @@ export default function App(){
             <Stack.Screen name="Town" component={Town} options={{ headerShown: false }} />
             <Stack.Screen name="Park" component={Park} />
             <Stack.Screen name="Cart" component={Cart} />
-            <Stack.Screen name="Grocery" component={Grocery} />
+            <Stack.Screen name="Grocery" component={Grocery} options={{ headerShown: false }} />
             <Stack.Screen name="Kitchen" component={Kitchen} />
           </Stack.Navigator>
         </NavigationContainer>
