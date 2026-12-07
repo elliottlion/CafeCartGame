@@ -2,8 +2,8 @@
 //handles day progression and initial navigation
 //This is the title screen: the first thing you see when the game opens.
 //It only offers two choices:
-//  New Game  -> character creation (StartScreen), then the location picker
-//  Load Game -> reads the saved game from the phone, then goes to the location picker (Locations)
+//  New Game  -> character creation (StartScreen), then the House
+//  Load Game -> reads the saved game from the phone, then goes straight to the House
 import { useState, useCallback, useContext } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -41,7 +41,7 @@ export default function Home({ navigation }) {
     );
   };
 
-  //Load Game: read the save, copy it into the context so every screen can use it, then go pick a location.
+  //Load Game: read the save, copy it into the context so every screen can use it, then start in the House
   const continueGame = async () => {
     const save = await loadGame();
     if (!save) {
@@ -53,7 +53,7 @@ export default function Home({ navigation }) {
     changeCharacterName(save.characterName);
     changeSavedCharacterUri(save.characterUri);
     changeCustomizationBool(true);
-    navigation.navigate('Locations');
+    navigation.navigate('House');
   };
 
   return (
@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
     height: '50%',
     marginBottom: 20,
   },
-  //Same colors as the old "Start Game!" button so the look stays consistent
   button: {
     width: '70%',
     alignItems: 'center',

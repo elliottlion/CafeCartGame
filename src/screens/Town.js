@@ -1,16 +1,17 @@
-import { useContext, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import PlayerCharacter from '../components/PlayerCharacter';
 
 const TOWN_IMAGE = require('../img/town.png');
 const TOWN_IMAGE_WIDTH = 96;
 const TOWN_IMAGE_HEIGHT = 32;
 const TOWN_IMAGE_ASPECT_RATIO = TOWN_IMAGE_WIDTH / TOWN_IMAGE_HEIGHT;
 const STARTING_MAP_X = 64.1;
+const PLAYER_BOTTOM_PADDING = 8;
 
 const Town = ({ navigation }) => {
-  const { data, data3 } = useContext(CharacterCreateContext);
-  const name = data3 || 'Player';
+  const insets = useSafeAreaInsets();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [scrollX, setScrollX] = useState(0);
   const scrollViewRef = useRef(null);
@@ -78,23 +79,22 @@ const Town = ({ navigation }) => {
       )}
 
       {viewport.height > 0 && (
-        <View pointerEvents="none" style={styles.coordinates}>
+        <View
+          pointerEvents="none"
+          style={[styles.coordinates, { top: insets.top + 10 }]}
+        >
           <Text style={styles.coordinatesText}>
-            Map X: {(((scrollX + viewport.width / 2) * TOWN_IMAGE_WIDTH) / mapWidth).toFixed(1)}
+            Map X: {playerMapX.toFixed(1)}
             {'  '}
-            Map Y: {(((viewport.height - 24) * TOWN_IMAGE_HEIGHT) / viewport.height).toFixed(1)}
+            Map Y: {(
+              ((viewport.height - insets.bottom - PLAYER_BOTTOM_PADDING) * TOWN_IMAGE_HEIGHT) /
+              viewport.height
+            ).toFixed(1)}
           </Text>
         </View>
       )}
 
-      <View pointerEvents="none" style={styles.playerOverlay}>
-        <View style={styles.player}>
-          <Text style={styles.playerName}>{name}</Text>
-          {data ? (
-            <Image source={{ uri: data }} style={styles.playerImage} resizeMode="contain" />
-          ) : null}
-        </View>
-      </View>
+      <PlayerCharacter />
 
       {enterDestination && (
         <View pointerEvents="box-none" style={styles.enterOverlay}>
@@ -108,6 +108,19 @@ const Town = ({ navigation }) => {
           </Pressable>
         </View>
       )}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Choose where to go"
+        onPress={() => navigation.navigate('Locations')}
+        style={({ pressed }) => [
+          styles.mapButton,
+          { top: insets.top + 10 },
+          pressed && styles.mapButtonPressed,
+        ]}
+      >
+        <Text style={styles.mapButtonText}>Where to?</Text>
+      </Pressable>
     </View>
   );
 };
@@ -119,36 +132,24 @@ const styles = StyleSheet.create({
   mapViewport: {
     flex: 1,
   },
-  playerOverlay: {
+  mapButton: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingBottom: 24,
+    left: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderWidth: 4,
+    borderColor: '#D28A8C',
+    backgroundColor: '#EEBEC6',
   },
-  player: {
-    alignItems: 'center',
+  mapButtonPressed: {
+    opacity: 0.6,
   },
-  playerName: {
-    position: 'absolute',
-    bottom: '100%',
-    color: 'white',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textShadowColor: 'black',
-    textShadowRadius: 3,
-  },
-  playerImage: {
-    width: 150,
-    height: 240,
+  mapButtonText: {
+    fontSize: 20,
   },
   coordinates: {
     position: 'absolute',
-    top: 12,
-    left: 12,
+    right: 16,
     zIndex: 2,
     paddingHorizontal: 10,
     paddingVertical: 6,

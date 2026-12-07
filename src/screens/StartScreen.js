@@ -135,7 +135,6 @@ const StartScreen = ({navigation}) => {
 
     //State manager for gameState
     //Starts on character creation because Home's "New Game" button brings you here.
-    //(The old Play_Menu title screen moved to Home.js; its case below is no longer reached.)
     const [gameState, setGameState] = useState(Character_Creation_Menu);
     const [text, setText] = useState("");
 
@@ -154,19 +153,20 @@ const StartScreen = ({navigation}) => {
         clothes: null,
     });
 
+    //Only move on to naming once every category has a choice; otherwise show a popup.
     const confirmation = () => {
-    if (character.bodyType && character.skinTone && character.hairStyle && character.face && character.clothes) {
-      setGameState(Name_Menu)
-      return;
-    }
-    Alert.alert(
-      'Customization Incomplete',
-      'Please finish chosing one from each category.',
-      [
-        { text: 'Ok', style: 'cancel' },
-      ]
-    );
-  };
+        if (character.bodyType && character.skinTone && character.hairStyle && character.face && character.clothes) {
+            setGameState(Name_Menu)
+            return;
+        }
+        Alert.alert(
+            'Customization Incomplete',
+            'Please finish choosing one from each category.',
+            [
+                { text: 'Ok', style: 'cancel' },
+            ]
+        );
+    };
 
     //Change the currently selected appearance
     const onSelect = (category, item) => {
@@ -223,7 +223,10 @@ const StartScreen = ({navigation}) => {
                 <View style={styles.displaySection}>
                     {character.bodyType && (
                         <>
-                        <ViewShot ref={characterRef} options={{format: 'png', quality: 1.0, result: 'tmpfile'}} style={styles.characterPreview}>
+                        {/* result 'data-uri' turns the picture into text ("data:image/png;base64,...") instead of a
+                            temporary file. Text can go straight into the save, so the picture survives Load Game
+                            even after the phone clears its temporary files. */}
+                        <ViewShot ref={characterRef} options={{format: 'png', quality: 1.0, result: 'data-uri'}} style={styles.characterPreview}>
                             <Image source={character.bodyType.mask} style={[styles.characterImage, {tintColor: character.skinTone}]} resizeMode='contain'/>
                             <Image source={character.bodyType.source} style={[styles.characterImage, {zIndex: 1}]} resizeMode='contain'/>    
                             {character.hairStyle && (
@@ -283,8 +286,8 @@ const StartScreen = ({navigation}) => {
                     //Write the new character to the phone's storage so Load Game can find it later.
                     //(This overwrites any older save; Home warns about that before New Game.)
                     await saveGame({ characterName: name, characterUri: data });
-                    // replace swaps this screen for the location picker, so the back arrow
-                    // there goes to Home instead of back into character creation
+                    // replace swaps this screen for the House, so going back from the House
+                    // returns to Home instead of back into character creation
                     navigation.replace('House');
                 }}>
                     <Text >Confirm Name</Text>
