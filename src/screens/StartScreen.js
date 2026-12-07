@@ -1,7 +1,7 @@
 //a simple login and start game
 import { StatusBar } from 'expo-status-bar';
 import {useState, useRef, useContext} from 'react';
-import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput, ScrollView, Alert } from 'react-native';
 import DropdownBox from '../components/CCDropDownBoxes';
 import ViewShot from 'react-native-view-shot'
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
@@ -154,6 +154,20 @@ const StartScreen = ({navigation}) => {
         clothes: null,
     });
 
+    const confirmation = () => {
+    if (character.bodyType && character.skinTone && character.hairStyle && character.face && character.clothes) {
+      setGameState(Name_Menu)
+      return;
+    }
+    Alert.alert(
+      'Customization Incomplete',
+      'Please finish chosing one from each category.',
+      [
+        { text: 'Ok', style: 'cancel' },
+      ]
+    );
+  };
+
     //Change the currently selected appearance
     const onSelect = (category, item) => {
         setCharacter(prev => ({...prev, [category]: item}));
@@ -203,7 +217,7 @@ const StartScreen = ({navigation}) => {
                     <FlatList data={customizationOptions} keyExtractor={(item) => item.id} renderItem={({item}) => (
                         <DropdownBox title={item.title} itemarray={item.items} onSelect={(selectedItem) => onSelect(item.category, selectedItem)}/>
                         )
-                    }/>
+                    } showsVerticalScrollIndicator={true} persistentScrollbar={true}/>
                 </View>
 
                 <View style={styles.displaySection}>
@@ -225,17 +239,19 @@ const StartScreen = ({navigation}) => {
 
      
                         </ViewShot> 
-
+                        
                         <Pressable onPress={async () => {
                             await handleSaveCharacter();
                             //setFinishedCustomization(true);
                             //console.log(data);
                             //navigation.navigate('Home');
                             console.log(data2);
-                            setGameState(Name_Menu)
+                            confirmation();
                             }} style={styles.saveButton}>
                             <Text style={styles.saveButtonText}>Finish Character</Text>
                         </Pressable>
+                        
+
                         </>       
                     )}
                 </View>
