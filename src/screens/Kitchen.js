@@ -2,6 +2,7 @@
 import { useContext } from 'react';
 import {Text, View, StyleSheet} from 'react-native';
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import PlayerCharacter from '../components/PlayerCharacter';
 
 const Kitchen = ({ navigation }) => {
   //data3 is the character name from CharacterCreateContext; "Player" if no name was entered
@@ -11,6 +12,8 @@ const Kitchen = ({ navigation }) => {
   return (
   <View style={styles.container}>
     <Text style={styles.text}>{name} is in the Kitchen</Text>
+    {/* The player's character, standing at the bottom of the screen */}
+    <PlayerCharacter />
   </View>
 );
 }

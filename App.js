@@ -4,7 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import StartScreen from './src/screens/StartScreen';
 import Home from './src/screens/Home';
-import House from './src/screens/house';
+import House from './src/screens/House';
 import Town from './src/screens/Town';
 import Park from './src/screens/Park';
 import Cart from './src/screens/Cart';

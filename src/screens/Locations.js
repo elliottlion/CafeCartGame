@@ -1,6 +1,5 @@
-//Location picker: after making a character (New Game) or choosing Load Game,
-//the player lands here and picks where to go.
-//Each button pushes that location's screen; the back arrow returns here.
+//Location picker: opened from the "Where to?" button in Town.
+//Each button opens that location's screen.
 import { useContext } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
@@ -12,7 +11,8 @@ const places = [
   { screen: 'Cart', label: 'Cart' },
   { screen: 'Grocery', label: 'Grocery Store' },
   { screen: 'Kitchen', label: 'Kitchen' },
-  {screen: 'House', label: 'Home' }
+  //Labeled "House" (not "Home") so it isn't confused with the Home title screen
+  { screen: 'House', label: 'House' },
 ];
 
 const Locations = ({ navigation }) => {
