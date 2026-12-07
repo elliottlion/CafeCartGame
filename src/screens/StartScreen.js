@@ -285,7 +285,7 @@ const StartScreen = ({navigation}) => {
                     await saveGame({ characterName: name, characterUri: data });
                     // replace swaps this screen for the location picker, so the back arrow
                     // there goes to Home instead of back into character creation
-                    navigation.replace('Locations');
+                    navigation.replace('House');
                 }}>
                     <Text >Confirm Name</Text>
                 </Pressable>

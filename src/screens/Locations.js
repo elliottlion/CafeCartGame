@@ -12,6 +12,7 @@ const places = [
   { screen: 'Cart', label: 'Cart' },
   { screen: 'Grocery', label: 'Grocery Store' },
   { screen: 'Kitchen', label: 'Kitchen' },
+  {screen: 'House', label: 'Home' }
 ];
 
 const Locations = ({ navigation }) => {

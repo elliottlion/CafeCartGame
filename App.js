@@ -4,6 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import StartScreen from './src/screens/StartScreen';
 import Home from './src/screens/Home';
+import House from './src/screens/house';
 import Town from './src/screens/Town';
 import Park from './src/screens/Park';
 import Cart from './src/screens/Cart';
@@ -26,8 +27,9 @@ export default function App(){
             {/* Home is the title screen, so it has no header bar. The "title" option sets the text in each screen's header. */}
             <Stack.Screen name="Home" component={Home} options={{ headerShown: false }} />
             <Stack.Screen name="StartScreen" component={StartScreen} options={{ title: 'Create Character' }} />
+            <Stack.Screen name="House" component={House} options={{ headerShown: false }} />
             <Stack.Screen name="Locations" component={Locations} options={{ title: 'Where to?' }} />
-            <Stack.Screen name="Town" component={Town} />
+            <Stack.Screen name="Town" component={Town} options={{ headerShown: false }} />
             <Stack.Screen name="Park" component={Park} />
             <Stack.Screen name="Cart" component={Cart} />
             <Stack.Screen name="Grocery" component={Grocery} />
