@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -18,6 +19,21 @@ const Stack = createNativeStackNavigator();
 function RootNavigator() {
   const navigation = useNavigation();
 
+  //Which screen is showing right now. Starts as 'Home' because that's the first screen.
+  const [currentScreen, setCurrentScreen] = useState('Home');
+
+  //The 'state' event fires every time the player moves to a different screen,
+  //so we read the new screen's name and remember it.
+  //useEffect returns the "unsubscribe" function, which stops listening if this ever goes away.
+  useEffect(() => {
+    const updateScreen = () => {
+      //Before the navigator is ready there's no current screen yet, so keep 'Home'
+      setCurrentScreen(navigation.getCurrentRoute()?.name ?? 'Home');
+    };
+    updateScreen(); //check once right away, in case we're already past the title screen
+    return navigation.addListener('state', updateScreen);
+  }, [navigation]);
+
   return (
     <View style={{ flex: 1 }}>
       <Stack.Navigator initialRouteName="Home">
@@ -32,7 +48,8 @@ function RootNavigator() {
         <Stack.Screen name="Grocery" component={Grocery} options={{ headerShown: false }} />
         <Stack.Screen name="Kitchen" component={Kitchen} />
       </Stack.Navigator>
-      <PhoneButton navigation={navigation} />
+      {/* No phone on the title screen (New Game / Load Game); it shows everywhere else */}
+      {currentScreen !== 'Home' && <PhoneButton navigation={navigation} />}
     </View>
   );
 }

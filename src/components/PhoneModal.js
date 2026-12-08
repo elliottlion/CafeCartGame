@@ -16,14 +16,15 @@ const PhoneModual = (props) => {
     const phoneApps = [
        // {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
        // {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
-        {id: 'Settings', render: () => (<Pressable onPress={() => {ssetSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
+        {id: 'Settings', render: () => (<Pressable onPress={() => {setSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
     ]
   
     const renderSelectedApp = () => {
         switch(selectedApp){
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
             case 'LearnStuff': return null; //Replace with <LearnStuff/> make sure to add onclose
-            case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)}/>
+            //onClose goes back to the phone's app list; closePhone puts the whole phone away
+            case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)} closePhone={props.onClose}/>
             default: return null;
         }
     }

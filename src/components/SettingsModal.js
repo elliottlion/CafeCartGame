@@ -12,15 +12,20 @@ import { useContext } from 'react';
 //Add navigation into the button so that it may navigate back to home screen on press
 const SettingsModal = (props) => {
   
-    const {data4, setVolume} = useContext(CharacterCreateContext);
+    //data4 is the volume (0 to 1). The shared data calls its setter changeVolume, not setVolume.
+    const {data4, changeVolume} = useContext(CharacterCreateContext);
 
     return (
         <>
             <Text>Volume:</Text>
-            <Slider style={{width: '100%', height: 40}} minimumValue={0} maximumValue={1} value={data4} onValueChange={setVolume}/>
+            <Slider style={{width: '100%', height: 40}} minimumValue={0} maximumValue={1} value={data4} onValueChange={changeVolume}/>
             <Pressable style={styles.button} onPress={() => {
-                console.log(props.navigation);
-                props.navigation.replace('Home')}}>
+                //Put the phone away first, otherwise it stays open on top of the title screen
+                props.closePhone();
+                //The phone lives outside the screens, so its navigation can't "replace".
+                //reset wipes the screen history and leaves only Home, so Back can't return to the game.
+                props.navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+            }}>
                 <Text>Return to Home Screen</Text>
             </Pressable>
             <Text style={styles.text}>Credits:</Text>
