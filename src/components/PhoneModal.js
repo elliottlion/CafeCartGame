@@ -14,14 +14,14 @@ const PhoneModual = (props) => {
     const phoneApps = [
        // {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
        // {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
-        {id: 'Settings', render: () => (<Pressable onPress={() => setSelectedApp('Settings')}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
+        {id: 'Settings', render: () => (<Pressable onPress={() => { console.log(props.navigation);setSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
     ]
   
     const renderSelectedApp = () => {
         switch(selectedApp){
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
             case 'LearnStuff': return null; //Replace with <LearnStuff/> make sure to add onclose
-            case 'Settings': return <SettingsModal onClose={() => setSelectedApp(null)}/>
+            case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)}/>
             default: return null;
         }
     }
@@ -29,7 +29,15 @@ const PhoneModual = (props) => {
     return (
 
   <View style={styles.container}>
-        {selectedApp === null ? (<FlatList data={phoneApps} keyExtractor={(item => item.id)} renderItem={({item}) => item.render()} numColumns={3} contentContainerStyle={styles.appFormat}/>) : renderSelectedApp()}
+        {selectedApp === null ? (
+        <>
+            <FlatList data={phoneApps} keyExtractor={(item => item.id)} renderItem={({item}) => item.render()} numColumns={3} contentContainerStyle={styles.appFormat}/>
+                <Pressable onPress={() => props.onClose()}>
+                <Image style={styles.powerButton} source={require("../../assets/Apps/home-screen-button.png")}/>
+            </Pressable>
+        </>
+    ) : renderSelectedApp()}
+
   </View>
 );
 }
@@ -58,6 +66,13 @@ const styles = StyleSheet.create({
   },
   appFormat: {
     alignItems: 'center',
+  },  
+  powerButton:{
+    width: 75,
+    height: 75,
+    position: 'absolute',
+    top: -80,
+    left: -30
   }
   
 

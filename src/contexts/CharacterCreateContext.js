@@ -7,6 +7,7 @@
     const [savedCharacterUri, setSavedCharacterUri] = useState(null);
     const [finishedCustomization, setFinishedCustomization] = useState(false);
     const [characterName, setCharacterName] = useState("");
+    const [volume, setVolume] = useState (1.0);
 
     const changeSavedCharacterUri = (uri) => {
         setSavedCharacterUri(uri);
@@ -20,10 +21,15 @@
         setCharacterName(name);
     }
 
+    const changeVolume = (volume) => {
+        setVolume(volume);
+    }
+
         return <CharacterCreateContext.Provider
          value={{data: savedCharacterUri, changeSavedCharacterUri: changeSavedCharacterUri,
                 data2: finishedCustomization, changeCustomizationBool: changeCustomizationBool,
                 data3: characterName, changeCharacterName : changeCharacterName,
+                data4: volume, changeVolume : changeVolume,
          }}
          >
 

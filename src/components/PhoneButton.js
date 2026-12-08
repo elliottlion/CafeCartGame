@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View, Pressable, Text, StyleSheet, Image, Modal} from 'react-native';
 import PhoneModual from './PhoneModal';
 
-const PhoneButton = () => {
+//Make sure to add a navigation prop and an onclose prop
+const PhoneButton = (props) => {
 
     const [phoneOpen, setPhoneOpen] = useState(false);
 
@@ -17,7 +18,7 @@ const PhoneButton = () => {
 
             <Modal visible={phoneOpen} transparent={true} animationType="fade" onRequestClose={() => setPhoneOpen(false)}>
                 <View style={styles.phoneOverlay}>
-                    <PhoneModual onClose={() => setPhoneOpen(false)}/>
+                    <PhoneModual navigation={props.navigation} onClose={() => setPhoneOpen(false)}/>
                 </View>
             </Modal>
 
