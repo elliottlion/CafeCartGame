@@ -9,6 +9,7 @@ import CharacterCreate from './CharacterCreate';
 import { saveGame } from '../storage/saveGame';
 
 
+
 const Play_Menu = "StartScreen";
 const Character_Creation_Menu = "CharacterCreation";
 const Name_Menu = "Name_Menu";
@@ -203,7 +204,6 @@ const StartScreen = ({navigation}) => {
                 <Pressable onPress={() => data2 ? navigation.popTo('Home') : setGameState(Character_Creation_Menu)}>
                     <Text style={styles.playButton}>Start Game!</Text>
                 </Pressable>
-
             </View>
             </>
             break;
@@ -242,7 +242,6 @@ const StartScreen = ({navigation}) => {
 
      
                         </ViewShot> 
-                        
                         <Pressable onPress={async () => {
                             await handleSaveCharacter();
                             //setFinishedCustomization(true);
