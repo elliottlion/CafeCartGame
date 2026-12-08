@@ -2,23 +2,34 @@
 //navigation to the cart social, learnstuff, and settings are my base goals
 //after accomplishments we can focus on cooler stuff like contacts, mobile orders, ect
 
-//Imports for social, learnstuff, and settings
-
-import {Text, View, StyleSheet, FlatList} from 'react-native';
+// Add Imports for social, learnstuff, and settings
+import { useState } from 'react';
+import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
+import SettingsModal from './SettingsModal';
 
 const PhoneModual = (props) => {
   
+    const [selectedApp, setSelectedApp] = useState(null);
+
     const phoneApps = [
-        {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
-        {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
-        {id: 'Settings', render: () => ({/*<Settings/>*/})}
+       // {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
+       // {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
+        {id: 'Settings', render: () => (<Pressable onPress={() => setSelectedApp('Settings')}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
     ]
   
+    const renderSelectedApp = () => {
+        switch(selectedApp){
+            case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
+            case 'LearnStuff': return null; //Replace with <LearnStuff/> make sure to add onclose
+            case 'Settings': return <SettingsModal onClose={() => setSelectedApp(null)}/>
+            default: return null;
+        }
+    }
+
     return (
 
   <View style={styles.container}>
-        {/*Here is where the different apps would be called in their own components assuming they are all their own pressable*/}
-        <FlatList data={phoneApps} keyExtractor={(item => item.id)} renderItem={({item}) => item.render()}/>
+        {selectedApp === null ? (<FlatList data={phoneApps} keyExtractor={(item => item.id)} renderItem={({item}) => item.render()} numColumns={3} contentContainerStyle={styles.appFormat}/>) : renderSelectedApp()}
   </View>
 );
 }
@@ -29,11 +40,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
     padding: 20 ,
-    width: '80%',
-    height: '80%',
+    //I assume that we are only covering part of the screen
+    //If not can change width and height to 100% and the zIndex can be removed
+    zIndex: 5,
+    width: '90%',
+    height: '90%',
     borderWidth: 3,
-    borderColor: '#000000'
+    borderColor: '#000000',
+    borderRadius: 15,
+    
   },
+  appIcon: {
+    width: 90,
+    height: 90,
+    margin: 5,
+    resizeMode: 'contain'
+  },
+  appFormat: {
+    alignItems: 'center',
+  }
   
 
   
