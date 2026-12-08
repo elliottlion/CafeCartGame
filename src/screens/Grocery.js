@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlayerCharacter from '../components/PlayerCharacter';
+import StoreItemList from '../components/StoreItemList';
 
 export default function Grocery({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -52,15 +53,17 @@ export default function Grocery({ navigation }) {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.shopModal}>
-            <Text style={styles.modalTitle}>Shop</Text>
-            <Text style={styles.modalMessage}>Shop items will appear here.</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setShopVisible(false)}
-              style={({ pressed }) => [styles.closeButton, pressed && styles.buttonPressed]}
-            >
-              <Text style={styles.buttonText}>Close</Text>
-            </Pressable>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Shop</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setShopVisible(false)}
+                style={({ pressed }) => [styles.closeButton, pressed && styles.buttonPressed]}
+              >
+                <Text style={styles.buttonText}>Close</Text>
+              </Pressable>
+            </View>
+            <StoreItemList />
           </View>
         </View>
       </Modal>
@@ -128,27 +131,30 @@ const styles = StyleSheet.create({
   shopModal: {
     width: '100%',
     maxWidth: 400,
+    height: '85%',
     alignItems: 'center',
-    padding: 24,
+    padding: 16,
     borderWidth: 4,
     borderColor: '#D28A8C',
     backgroundColor: '#FDBA90',
   },
+  modalHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
   modalTitle: {
-    marginBottom: 12,
     fontSize: 28,
     fontWeight: 'bold',
   },
-  modalMessage: {
-    marginBottom: 20,
-    fontSize: 18,
-  },
   closeButton: {
-    minWidth: 110,
+    minWidth: 80,
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderWidth: 3,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderWidth: 2,
     borderColor: '#D28A8C',
     backgroundColor: '#EEBEC6',
   },

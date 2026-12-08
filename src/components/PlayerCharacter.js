@@ -20,11 +20,9 @@ export default function PlayerCharacter({ bottomOffset = 0, height = 420 }) {
     //pointerEvents="none" lets taps pass straight through the character to buttons underneath
     <View pointerEvents="none" style={[styles.overlay, { paddingBottom: insets.bottom + 8 + bottomOffset }]}>
       <Text style={styles.name}>{name}</Text>
-      {/* No picture yet (e.g. an old save)? Then just the name shows */}
-
-    {/*   {data ? (  <Image source={{ uri: data }} style={{ height, aspectRatio }} resizeMode="contain" />) : null} */}
- {/*  <Image source={require('../img/Bradley-1.png.png')} style={{ height, aspectRatio: 2 / 3 }} resizeMode="contain"/>*/}
- <Image source={require('../img/Ignacio.png')} style={{ height, aspectRatio: 2 / 3 }} resizeMode="contain"/>
+      {data ? (
+        <Image source={{ uri: data }} style={{ height, aspectRatio }} resizeMode="contain" />
+      ) : null}
     </View>
   );
 }

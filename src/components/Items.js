@@ -36,33 +36,30 @@ class Items {
 //the inventory quantity will be based on how many individual pickles or portions of coffee that we have 
 //we will think about this as hp where each recipe will deduct hp from our inventory 
 // a burger will "damage/deduct" 3 from pickles 1 from bun ect
-export const storeItems = {
-    headOfLettuce : new Items("Head of lettuce",1,0,10,items.lettuce, null, null, "a head of lettuce"),
-    jarOfPickles : new Items("jar of pickles",3,0,20,items.pickles, null, null, "a jar of pickles"),
-    ketchupBottle : new Items("bottle of ketchup",3,0,20,items.ketchup, null, null, "a bottle of ketchup"),
-    tomato : new Items("tomato",1,0,8,tomatoSlices,null,null,"a tomato"),
-    packOfBeef : new Items("pack of beef",1,0,4,items.burgerPatty,null,null,"a 1lb pack of beef"),
-    packofBuns : new Items("6pack of buns", 3, 0, 6, items.bun,null,null, "a pack of 6 buns"),
-    greenTeaPack : new Items("pack of green tea", 2, 0, 5, items.greenTeaBag, null, null, "a pack of looseleaf grean tea"),
-    bagofCoffee : new Items("Coffee",5,0,20,items.coffeePortion,null,null,"a bag of ground coffee"),
-}
 export const items = {
     //items to make a burger
-bun : new Items("bun", 0, 0, 0, null,null,null, "a soft bun"),
-tomatoSlices : new Items("tomato slices",0,0,0,null,null,null, "a tomato Slice"),
-burgerPatty : new Items("burger patty",0,0,0,null, null, null, "a quarter lb patty"),
-ketchup : new Items("ketchup",0,0,0,null, null, null, "ketchup"),
-pickles : new Items("pickle",0,0,0,null, null, null, "a pickle"), 
-lettuce : new Items("lettuce",0,0,0,null,null,null, "a piece of lettuce"),
-greenTeaBag : new Items("green tea bag", 0, 0, 0, null, null, null, "a small sachet of looseleaf greenTea"),
-coffeePortion: new Items("coffee portion",0,0,0,null,null,null, "a portioned out serving of coffee"), 
-//other items inserted here 
-//copy paste and edit
+    bun : new Items("bun", 0, 0, 0, null,null,null, "a soft bun"),
+    tomatoSlices : new Items("tomato slices",0,0,0,null,null,null, "a tomato Slice"),
+    burgerPatty : new Items("burger patty",0,0,0,null, null, null, "a quarter lb patty"),
+    ketchup : new Items("ketchup",0,0,0,null, null, null, "ketchup"),
+    pickles : new Items("pickle",0,0,0,null, null, null, "a pickle"),
+    lettuce : new Items("lettuce",0,0,0,null,null,null, "a piece of lettuce"),
+    greenTeaBag : new Items("green tea bag", 0, 0, 0, null, null, null, "a small sachet of looseleaf greenTea"),
+    coffeePortion: new Items("coffee portion",0,0,0,null,null,null, "a portioned out serving of coffee"),
+    //other items inserted here
+    //copy paste and edit
 }
-export const storeItemsList = [
-    headOfLettuce,jarOfPickles,ketchupBottle,tomato,packofBuns,packofbeef,greenTeaPack,
-    bagofCoffee
-]
+export const storeItems = {
+    headOfLettuce : new Items("Head of lettuce",1,0,10,items.lettuce, require("../img/HeadofLettuceSmall.png"), null, "a head of lettuce"),
+    jarOfPickles : new Items("jar of pickles",3,0,20,items.pickles, require("../img/PickleJarSmall.png"), null, "a jar of pickles"),
+    ketchupBottle : new Items("bottle of ketchup",3,0,20,items.ketchup, require("../img/KetchupBottleSmall.png"), null, "a bottle of ketchup"),
+    tomato : new Items("tomato",1,0,8,items.tomatoSlices,require("../img/TomatoSmall.png"),null,"a tomato"),
+    packOfBeef : new Items("pack of beef",1,0,4,items.burgerPatty,require("../img/packOfMeatSmall.png"),null,"a 1lb pack of beef"),
+    packofBuns : new Items("6pack of buns", 3, 0, 6, items.bun,require("../img/packOfBunsSmall.png"),null, "a pack of 6 buns"),
+    greenTeaPack : new Items("pack of green tea", 2, 0, 5, items.greenTeaBag, require("../img/CanofTeaSmall.png"), null, "a pack of looseleaf green tea"),
+    bagofCoffee : new Items("Coffee",5,0,20,items.coffeePortion,require("../img/bagOfCoffeeSmall.png"),null,"a bag of ground coffee"),
+}
+export const storeItemsList = Object.values(storeItems);
 
 export default Items;
 

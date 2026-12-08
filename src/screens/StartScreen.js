@@ -1,11 +1,8 @@
 //a simple login and start game
-import { StatusBar } from 'expo-status-bar';
 import {useState, useRef, useContext} from 'react';
-import { StyleSheet, Text, View, Pressable, Image, FlatList, TextInput, ScrollView, Alert } from 'react-native';
-import DropdownBox from '../components/CCDropDownBoxes';
+import { StyleSheet, Text, View, Pressable, Image, TextInput, ScrollView, Alert } from 'react-native';
 import ViewShot from 'react-native-view-shot'
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
-import CharacterCreate from './CharacterCreate';
 import { saveGame } from '../storage/saveGame';
 
 
@@ -14,7 +11,7 @@ const Play_Menu = "StartScreen";
 const Character_Creation_Menu = "CharacterCreation";
 const Name_Menu = "Name_Menu";
 
-//Placeholder assets from https://drawdojo.com/templates/character-design-template/?utm_source=chatgpt.com
+/* Legacy layered character creator, retained but disabled.
 const bodyTypeOptions = [
     {name: "Male", source: require("../../assets/BodyTypes/male_front_centered_blue_transparent.png"), mask: require("../../assets/BodyTypes/male_skin_mask.png")},
     {name: "Female", source: require("../../assets/BodyTypes/female_front_centered_blue_transparent.png"), mask: require("../../assets/BodyTypes/female_skin_mask.png")},
@@ -127,6 +124,14 @@ const customizationOptions = [
     {id: "maleClothes", title: "Male", category: "clothes", items: maleClothingOptions},
     {id: "femaleClothes", title: "Female", category: "clothes", items: femaleClothingOptions},
 ]
+*/
+
+const characterOptions = [
+    {id: "ignacio", name: "Ignacio", source: require("../img/Ignacio.png")},
+    {id: "elliott", name: "Elliott", source: require("../img/Elliott8.png")},
+    {id: "hieu", name: "Hieu", source: require("../img/hieu8.png")},
+    {id: "bradley", name: "Bradley", source: require("../img/Bradley-1.png.png")},
+]
 
 
 
@@ -143,50 +148,21 @@ const StartScreen = ({navigation}) => {
     //This line below uses the data from context which if posted will print out the saved image
     //<Image source={{uri: data}} style={{width: 200, height: 300}}/>
     //data = saved character picture URI, data2 = finished customizing?, data3 = character name
-    const {data, changeSavedCharacterUri, data2, changeCustomizationBool, data3, changeCharacterName} = useContext(CharacterCreateContext);
+    const {data, changeSavedCharacterUri, data2, changeCustomizationBool, changeCharacterName} = useContext(CharacterCreateContext);
 
-    //Keep track of the selected appearance options
-    const [character, setCharacter] = useState({
-        bodyType: null,
-        skinTone: "#F6D7C3",
-        hairStyle: null,
-        face: null,
-        clothes: null,
-    });
+    const [selectedCharacter, setSelectedCharacter] = useState(null);
 
-    //Only move on to naming once every category has a choice; otherwise show a popup.
-    const confirmation = () => {
-        if (character.bodyType && character.skinTone && character.hairStyle && character.face && character.clothes) {
-            setGameState(Name_Menu)
-            return;
-        }
-        Alert.alert(
-            'Customization Incomplete',
-            'Please finish choosing one from each category.',
-            [
-                { text: 'Ok', style: 'cancel' },
-            ]
-        );
-    };
-
-    //Change the currently selected appearance
-    const onSelect = (category, item) => {
-        setCharacter(prev => ({...prev, [category]: item}));
-    };
-
-    //This works just need to send this to the provider/context maybe to store the uri  
     const handleSaveCharacter = async () => {
-        if(!characterRef.current) return;
+        if (!characterRef.current) return false;
 
         try{
             const tempUri = await characterRef.current.capture();
-
-            //console.log('Saved merged character URI:', tempUri);
-            //Make it so that the tempUri gets send to the next screens using navigation props.
-            //setSavedCharacterUri(tempUri);
             changeSavedCharacterUri(tempUri);
+            return true;
         } catch (error){
             console.error('Failed to capture character: ', error);
+            Alert.alert('Unable to Save Character', 'Please select a character and try again.');
+            return false;
         }
     };
 
@@ -210,55 +186,41 @@ const StartScreen = ({navigation}) => {
 
         case(Character_Creation_Menu):
             whatToDisplay = <>
-
-            <View style ={[styles.background, {backgroundColor: 'white'}]}>
-
-                <View style={styles.customizationSection}>
-                    <FlatList data={customizationOptions} keyExtractor={(item) => item.id} renderItem={({item}) => (
-                        <DropdownBox title={item.title} itemarray={item.items} onSelect={(selectedItem) => onSelect(item.category, selectedItem)}/>
-                        )
-                    } showsVerticalScrollIndicator={true} persistentScrollbar={true}/>
+            <View style={styles.background}>
+                <Text style={styles.selectionTitle}>Choose your character</Text>
+                <View style={styles.optionsGrid}>
+                    {characterOptions.map((option) => (
+                        <Pressable
+                            key={option.id}
+                            accessibilityRole="button"
+                            accessibilityState={{selected: selectedCharacter?.id === option.id}}
+                            onPress={() => setSelectedCharacter(option)}
+                            style={[
+                                styles.characterOption,
+                                selectedCharacter?.id === option.id && styles.selectedCharacterOption,
+                            ]}
+                        >
+                            <Image source={option.source} style={styles.characterOptionImage} resizeMode="contain"/>
+                            <Text style={styles.characterOptionName}>{option.name}</Text>
+                        </Pressable>
+                    ))}
                 </View>
 
-                <View style={styles.displaySection}>
-                    {character.bodyType && (
-                        <>
-                        {/* result 'data-uri' turns the picture into text ("data:image/png;base64,...") instead of a
-                            temporary file. Text can go straight into the save, so the picture survives Load Game
-                            even after the phone clears its temporary files. */}
+                {selectedCharacter && (
+                    <View style={styles.displaySection}>
                         <ViewShot ref={characterRef} options={{format: 'png', quality: 1.0, result: 'data-uri'}} style={styles.characterPreview}>
-                            <Image source={character.bodyType.mask} style={[styles.characterImage, {tintColor: character.skinTone}]} resizeMode='contain'/>
-                            <Image source={character.bodyType.source} style={[styles.characterImage, {zIndex: 1}]} resizeMode='contain'/>    
-                            {character.hairStyle && (
-                                <Image source={character.hairStyle.source} style={styles.hair}/>    
-                            )}
-                            {character.face && (
-                                <Image source={character.face.source} style={styles.face}/>
-                            )}
-                            {character.clothes && (
-                                <Image source={character.clothes.source} style={styles.clothes}/>
-                            )}
-                            
-
-     
-                        </ViewShot> 
-                        <Pressable onPress={async () => {
-                            await handleSaveCharacter();
-                            //setFinishedCustomization(true);
-                            //console.log(data);
-                            //navigation.navigate('Home');
-                            console.log(data2);
-                            confirmation();
-                            }} style={styles.saveButton}>
+                            <Image source={selectedCharacter.source} style={styles.characterImage} resizeMode="contain"/>
+                        </ViewShot>
+                        <Pressable
+                            onPress={async () => {
+                                if (await handleSaveCharacter()) setGameState(Name_Menu);
+                            }}
+                            style={styles.saveButton}
+                        >
                             <Text style={styles.saveButtonText}>Finish Character</Text>
                         </Pressable>
-                        
-
-                        </>       
-                    )}
-                </View>
-
-
+                    </View>
+                )}
             </View>
 
             </>
@@ -326,49 +288,70 @@ const styles = StyleSheet.create({
   background: {
     flex: 1,
     backgroundColor: '#FDBA90',
-  },
-  customizationSection: {
-    flex: 1,
     alignItems: 'center',
-    
+    padding: 12,
+  },
+  selectionTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  optionsGrid: {
+    width: '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  characterOption: {
+    width: '48%',
+    height: 128,
+    marginBottom: 8,
+    padding: 6,
+    alignItems: 'center',
+    backgroundColor: 'white',
+    borderWidth: 2,
+    borderColor: '#D28A8C',
+    borderRadius: 10,
+  },
+  selectedCharacterOption: {
+    borderColor: '#7B3F61',
+    borderWidth: 4,
+  },
+  characterOptionImage: {
+    flex: 1,
+    width: '100%',
+  },
+  characterOptionName: {
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   displaySection: {
     flex: 1,
+    width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderTopWidth: 3, 
-    borderColor: "#D28A8C"
+    justifyContent: 'space-evenly',
+    borderTopWidth: 3,
+    borderColor: "#D28A8C",
   },
   characterImage: {
     width: '100%',
     height: '100%',
-    position: 'absolute',
-    top: 0,
-    left: 0
   },
   characterPreview: {
-    flex: 1,
-    width:250,
-    height:400,
-    position: 'relative'
+    width: 150,
+    height: 190,
   },
-  hair: {
-    width: 35,
-    height: 35,
-    position: 'absolute',
-    left: 107,
-    top: 5,
-    zIndex: 3
-  },
-  saveButtonText: {
-    width: 100,
-    height: 40,
+  saveButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     borderWidth: 1,
     borderRadius: 10,
-    margin: 30,
-    alignContent: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'cyan',
+    backgroundColor: '#EEBEC6',
+    borderColor: '#D28A8C',
+  },
+  saveButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
   },
   input: {
     height: 45,
@@ -387,22 +370,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     margin: 40
   },
-  face: {
-    position: 'absolute',
-    width: 20,
-    height: 25,
-    zIndex: 2,
-    top: 21,
-    left: 115,
-  },
-    clothes: {
-    position: 'absolute',
-    width: 200,
-    height: 275,
-    zIndex: 2,
-    top: 0,
-    left: 25,
-    resizeMode: 'contain'
-  }
-
 });
