@@ -12,7 +12,7 @@ const PhoneButton = (props) => {
 
             {!phoneOpen && (
                 <Pressable style={styles.phoneButton} onPress={() => setPhoneOpen(true)}>
-                    <Image source ={require("../../assets/Apps/phone-button.png")} style={styles.image}/>
+                    <Image source ={require("../../assets/Apps/pixelPhone.png")} style={styles.image}/>
                 </Pressable>
             )}
 
@@ -30,7 +30,7 @@ const PhoneButton = (props) => {
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
-        bottom: 30,
+        bottom: 60,
         right: 25,
         zIndex: 10,
     },
@@ -39,8 +39,6 @@ const styles = StyleSheet.create({
         width: 65,
         height: 65,
         borderRadius: 35,
-        backgroundColor: '#f3dda9',
-        borderWidth: 2,
         alignItems: 'center',
         justifyContent: 'center',
     },

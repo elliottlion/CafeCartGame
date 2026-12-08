@@ -2,6 +2,8 @@
 //navigation to the cart social, learnstuff, and settings are my base goals
 //after accomplishments we can focus on cooler stuff like contacts, mobile orders, ect
 
+//made changes to the visuals, can be changed later.. removed the console.log calls so it's not printing a bunch of stuff to the log whenever i use it. -elliott
+
 // Add Imports for social, learnstuff, and settings
 import { useState } from 'react';
 import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
@@ -14,7 +16,7 @@ const PhoneModual = (props) => {
     const phoneApps = [
        // {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
        // {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
-        {id: 'Settings', render: () => (<Pressable onPress={() => { console.log(props.navigation);setSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
+        {id: 'Settings', render: () => (<Pressable onPress={() => {ssetSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
     ]
   
     const renderSelectedApp = () => {
