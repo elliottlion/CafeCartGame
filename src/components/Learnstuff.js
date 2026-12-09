@@ -20,6 +20,10 @@ const LearnStuff = (props) => {
                         {hambugerText}
                     </Text>
                 </ScrollView>
+
+                <Pressable onPress={() => props.onClose()}>
+                    <Image style={styles.homeScreenButton} source={require("../../assets/Apps/home-screen-button.png")}/>
+                </Pressable>
             </View>
         </>
 
@@ -42,8 +46,8 @@ const styles = StyleSheet.create({
     width: 75,
     height: 75,
     position: 'absolute',
-    top: 370,
-    left: -30
+    top: 630,
+    left: -180
   },
   image: {
     width: 100,
