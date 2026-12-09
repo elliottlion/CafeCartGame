@@ -8,6 +8,7 @@
 import { useState } from 'react';
 import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
 import SettingsModal from './SettingsModal';
+import LearnStuff from './Learnstuff';
 
 const PhoneModual = (props) => {
   
@@ -15,14 +16,24 @@ const PhoneModual = (props) => {
 
     const phoneApps = [
        // {id: 'CartSocial', render: () => ({/*<CartSocial/> once the cart social module is made me imported remove comment */})},
-       // {id: 'LearnStuff', render: () => ({/*<LearnStuff /> same as above */})},
-        {id: 'Settings', render: () => (<Pressable onPress={() => {setSelectedApp('Settings')}}><Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/></Pressable>)},
+        {id: 'LearnStuff', render: () => (<View style={styles.row}>
+          <Pressable onPress={() => [setSelectedApp('LearnStuff')]}>
+          <Image source={require("../../assets/Apps/learnstuff.png")} style={styles.appIcon}/>
+          </Pressable>
+          <Text>LearnStuff</Text>
+        </View>)},
+        {id: 'Settings', render: () => (<View style={styles.row}><Pressable onPress={() => {setSelectedApp('Settings')}}>
+          <Image source={require("../../assets/Apps/settings-icon.jpg") } style={styles.appIcon}/>
+          </Pressable>
+          <Text>Settings</Text>
+          </View>
+          )},
     ]
   
     const renderSelectedApp = () => {
         switch(selectedApp){
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
-            case 'LearnStuff': return null; //Replace with <LearnStuff/> make sure to add onclose
+            case 'LearnStuff': return <LearnStuff/>
             //onClose goes back to the phone's app list; closePhone puts the whole phone away
             case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)} closePhone={props.onClose}/>
             default: return null;
@@ -76,7 +87,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -80,
     left: -30
-  }
+  },
+  row: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
   
 
   
