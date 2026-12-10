@@ -9,6 +9,8 @@ import { useState } from 'react';
 import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
 import SettingsModal from './SettingsModal';
 import LearnStuff from './Learnstuff';
+import InventoryApp from './InventoryApp';
+import CookApp from './CookApp';
 
 const PhoneModual = (props) => {
   
@@ -28,12 +30,34 @@ const PhoneModual = (props) => {
           <Text>Settings</Text>
           </View>
           )},
+        //Inventory has no picture file yet, so its icon is a backpack emoji inside a rounded box
+        {id: 'Inventory', render: () => (<View style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Inventory" onPress={() => {setSelectedApp('Inventory')}}>
+            <View style={[styles.appIcon, styles.emojiIcon]}>
+              <Text style={styles.emojiIconText}>🎒</Text>
+            </View>
+          </Pressable>
+          <Text>Inventory</Text>
+          </View>
+          )},
+        //Cook also uses an emoji icon (a frying pan) until someone draws a picture for it
+        {id: 'Cook', render: () => (<View style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cook" onPress={() => {setSelectedApp('Cook')}}>
+            <View style={[styles.appIcon, styles.emojiIcon]}>
+              <Text style={styles.emojiIconText}>🍳</Text>
+            </View>
+          </Pressable>
+          <Text>Cook</Text>
+          </View>
+          )},
     ]
   
     const renderSelectedApp = () => {
         switch(selectedApp){
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
             case 'LearnStuff': return <LearnStuff onClose={() => setSelectedApp(null)}/>
+            case 'Inventory': return <InventoryApp onClose={() => setSelectedApp(null)}/>
+            case 'Cook': return <CookApp onClose={() => setSelectedApp(null)}/>
             //onClose goes back to the phone's app list; closePhone puts the whole phone away
             case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)} closePhone={props.onClose}/>
             default: return null;
@@ -87,6 +111,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -80,
     left: -30
+  },
+  emojiIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#8B5A2B',
+    borderRadius: 18,
+  },
+  emojiIconText: {
+    fontSize: 52,
   },
   row: {
     flexDirection: 'column',

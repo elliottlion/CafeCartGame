@@ -7,12 +7,13 @@
 import { useState, useCallback, useContext } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import CharacterCreateContext, { STARTING_MONEY } from '../contexts/CharacterCreateContext';
+import { getCharacterById } from '../data/characters';
 import { loadGame, hasSavedGame } from '../storage/saveGame';
 
 export default function Home({ navigation }) {
   //Functions from the shared character context, used to put a loaded save back into the game
-  const { changeCharacterName, changeSavedCharacterUri, changeCustomizationBool } = useContext(CharacterCreateContext);
+  const { changeCharacterName, changeCustomizationBool, changeCharacterId, changeMoney, changeInventory } = useContext(CharacterCreateContext);
 
   //Is there a save on the phone? Starts false until we've checked.
   const [saveExists, setSaveExists] = useState(false);
@@ -50,8 +51,17 @@ export default function Home({ navigation }) {
       setSaveExists(false);
       return;
     }
+    //Saves made before the "Choose your character" screen don't have a characterId
+    //(they stored a picture of the old dress-up character instead), so they can't be loaded.
+    if (!getCharacterById(save.characterId)) {
+      Alert.alert('Old save', 'This save is from the old character creator. Start a New Game to pick a character.');
+      return;
+    }
     changeCharacterName(save.characterName);
-    changeSavedCharacterUri(save.characterUri);
+    changeCharacterId(save.characterId);
+    //?? means "use the right side if the left side is missing", so a save without cash still works
+    changeMoney(save.money ?? STARTING_MONEY);
+    changeInventory(save.inventory ?? {});
     changeCustomizationBool(true);
     navigation.navigate('House');
   };

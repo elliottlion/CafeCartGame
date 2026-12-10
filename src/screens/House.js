@@ -21,7 +21,9 @@ export default function House({ navigation }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Go outside to Town"
-          onPress={() => navigation.navigate('Town')}
+          //popTo goes BACK to the Town you came from (instead of stacking a new one on top),
+          //and exitFrom tells Town to put you in front of this building
+          onPress={() => navigation.popTo('Town', { exitFrom: 'House' })}
           style={({ pressed }) => [styles.exitButton, pressed && styles.exitButtonPressed]}>
           <Image
             source={require('../img/exit.png')}

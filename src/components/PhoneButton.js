@@ -12,7 +12,8 @@ const PhoneButton = (props) => {
 
             {!phoneOpen && (
                 <Pressable style={styles.phoneButton} onPress={() => setPhoneOpen(true)}>
-                    <Image source ={require("../../assets/Apps/pixelPhone.png")} style={styles.image}/>
+                    {/* Pink cell phone with a coffee cup on the screen */}
+                    <Image source ={require("../../assets/Apps/cellPhone.png")} style={styles.image}/>
                 </Pressable>
             )}
 
