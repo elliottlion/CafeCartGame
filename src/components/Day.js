@@ -8,3 +8,9 @@ export default function Day({currentDay, onEndOfDay}) {
     const [day, setDay] = useState(currentDay);
     const [isEndOfDay, setIsEndOfDay] = useState(false);
 }
+function handleEndOfDay() {
+    setIsEndOfDay(true);
+    onEndOfDay(day);
+    setDay(day + 1);
+    setIsEndOfDay(false);
+}

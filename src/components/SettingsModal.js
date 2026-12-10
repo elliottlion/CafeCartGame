@@ -4,10 +4,11 @@
 //maybe some cool stats
 //link to websites and socials if we get there
 
-import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
+import {Text, StyleSheet, Pressable} from 'react-native';
 import Slider from '@react-native-community/slider';
 import CharacterCreateContext from '../contexts/CharacterCreateContext';
 import { useContext } from 'react';
+import PhoneHomeButton from './phonehomebutton';
 
 //Add navigation into the button so that it may navigate back to home screen on press
 const SettingsModal = (props) => {
@@ -31,9 +32,7 @@ const SettingsModal = (props) => {
             <Text style={styles.text}>Credits:</Text>
             <Text>Game made by: Elliot, Hieu, Ignacio, Bradley</Text>
             <Text style={styles.text}>Hope you guys enjoy</Text>
-            <Pressable onPress={() => props.onClose()}>
-                <Image style={styles.homeScreenButton} source={require("../../assets/Apps/home-screen-button.png")}/>
-            </Pressable>
+            <PhoneHomeButton style={styles.button} onPress={props.onClose}/>
         </>
 
 );
@@ -51,25 +50,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#f3dda9',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    padding: 20 ,
-    borderRadius: 3,
-    borderWidth: 1,
-    borderColor: '#000000'
+    
   },
   text: {
     padding: 20,
     fontSize: 24,
   },
-  homeScreenButton:{
-    width: 75,
-    height: 75,
-    position: 'absolute',
-    top: 370,
-    left: -30
-  }
-  
 
-  
+
 });
 
 export default SettingsModal;

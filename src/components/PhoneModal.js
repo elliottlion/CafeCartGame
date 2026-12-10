@@ -33,7 +33,7 @@ const PhoneModual = (props) => {
     const renderSelectedApp = () => {
         switch(selectedApp){
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
-            case 'LearnStuff': return <LearnStuff/>
+            case 'LearnStuff': return <LearnStuff onClose={() => setSelectedApp(null)}/>
             //onClose goes back to the phone's app list; closePhone puts the whole phone away
             case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)} closePhone={props.onClose}/>
             default: return null;
