@@ -1,15 +1,15 @@
 //a simple login and start game
-import {useState, useRef, useContext} from 'react';
-import { StyleSheet, Text, View, Pressable, Image, TextInput, ScrollView, Alert } from 'react-native';
-import ViewShot from 'react-native-view-shot'
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import {useState, useContext} from 'react';
+import { StyleSheet, Text, View, Pressable, Image } from 'react-native';
+import CharacterCreateContext, { STARTING_MONEY } from '../contexts/CharacterCreateContext';
 import { saveGame } from '../storage/saveGame';
+//The four characters you can choose from (shared with PlayerCharacter, which draws the one you pick)
+import { characterOptions } from '../data/characters';
 
 
 
 const Play_Menu = "StartScreen";
 const Character_Creation_Menu = "CharacterCreation";
-const Name_Menu = "Name_Menu";
 
 /* Legacy layered character creator, retained but disabled.
 const bodyTypeOptions = [
@@ -126,12 +126,6 @@ const customizationOptions = [
 ]
 */
 
-const characterOptions = [
-    {id: "ignacio", name: "Ignacio", source: require("../img/Ignacio.png")},
-    {id: "elliott", name: "Elliott", source: require("../img/Elliott8.png")},
-    {id: "hieu", name: "Hieu", source: require("../img/hieu8.png")},
-    {id: "bradley", name: "Bradley", source: require("../img/Bradley-1.png.png")},
-]
 
 
 
@@ -142,28 +136,36 @@ const StartScreen = ({navigation}) => {
     //State manager for gameState
     //Starts on character creation because Home's "New Game" button brings you here.
     const [gameState, setGameState] = useState(Character_Creation_Menu);
-    const [text, setText] = useState("");
 
-    const characterRef = useRef(null);
     //This line below uses the data from context which if posted will print out the saved image
     //<Image source={{uri: data}} style={{width: 200, height: 300}}/>
     //data = saved character picture URI, data2 = finished customizing?, data3 = character name
-    const {data, changeSavedCharacterUri, data2, changeCustomizationBool, changeCharacterName} = useContext(CharacterCreateContext);
+    const {data2, changeCustomizationBool, changeCharacterName, changeCharacterId, changeMoney, changeInventory} = useContext(CharacterCreateContext);
 
     const [selectedCharacter, setSelectedCharacter] = useState(null);
 
-    const handleSaveCharacter = async () => {
-        if (!characterRef.current) return false;
-
-        try{
-            const tempUri = await characterRef.current.capture();
-            changeSavedCharacterUri(tempUri);
-            return true;
-        } catch (error){
-            console.error('Failed to capture character: ', error);
-            Alert.alert('Unable to Save Character', 'Please select a character and try again.');
-            return false;
-        }
+    //"Finish Character" starts the game right away. There's no naming step any more:
+    //each character already has a name (Ignacio, Elliott, Hieu, Bradley), so we use that.
+    const startGame = async () => {
+        //Remember WHICH character was picked (just its id, like "bradley").
+        //PlayerCharacter uses this id to draw the same picture on every screen.
+        changeCharacterId(selectedCharacter.id);
+        changeCharacterName(selectedCharacter.name);
+        changeCustomizationBool(true);
+        //A new game starts with the starting cash and nothing in the inventory
+        changeMoney(STARTING_MONEY);
+        changeInventory({});
+        //Write the new game to the phone's storage so Load Game can find it later.
+        //(This overwrites any older save; Home warns about that before New Game.)
+        await saveGame({
+            characterName: selectedCharacter.name,
+            characterId: selectedCharacter.id,
+            money: STARTING_MONEY,
+            inventory: {},
+        });
+        // replace swaps this screen for the House, so going back from the House
+        // returns to Home instead of back into character creation
+        navigation.replace('House');
     };
 
     var whatToDisplay;
@@ -208,13 +210,11 @@ const StartScreen = ({navigation}) => {
 
                 {selectedCharacter && (
                     <View style={styles.displaySection}>
-                        <ViewShot ref={characterRef} options={{format: 'png', quality: 1.0, result: 'data-uri'}} style={styles.characterPreview}>
+                        <View style={styles.characterPreview}>
                             <Image source={selectedCharacter.source} style={styles.characterImage} resizeMode="contain"/>
-                        </ViewShot>
+                        </View>
                         <Pressable
-                            onPress={async () => {
-                                if (await handleSaveCharacter()) setGameState(Name_Menu);
-                            }}
+                            onPress={startGame}
                             style={styles.saveButton}
                         >
                             <Text style={styles.saveButtonText}>Finish Character</Text>
@@ -226,35 +226,6 @@ const StartScreen = ({navigation}) => {
             </>
             break;
 
-            case(Name_Menu):
-                whatToDisplay = <>
-            <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps='handled'>
-                <TextInput
-                    style={styles.input}
-                    autoCapitalize='none'
-                    autoCorrect={false}
-                    value={text}
-                    placeholder='Enter Character Name'
-                    onChangeText={(newText) => setText(newText)}
-                    onSubmitEditing={() => changeCharacterName(text)}
-                />
-
-                <Pressable style={styles.confirmButton} onPress={async () => {
-                    //Empty name? Fall back to "Player" so the game always has something to show
-                    const name = text.trim() || 'Player';
-                    changeCharacterName(name)
-                    changeCustomizationBool(true);
-                    //Write the new character to the phone's storage so Load Game can find it later.
-                    //(This overwrites any older save; Home warns about that before New Game.)
-                    await saveGame({ characterName: name, characterUri: data });
-                    // replace swaps this screen for the House, so going back from the House
-                    // returns to Home instead of back into character creation
-                    navigation.replace('House');
-                }}>
-                    <Text >Confirm Name</Text>
-                </Pressable>
-            </ScrollView>
-                </>
     }
     
     return whatToDisplay;
@@ -352,22 +323,5 @@ const styles = StyleSheet.create({
   saveButtonText: {
     fontSize: 18,
     fontWeight: 'bold',
-  },
-  input: {
-    height: 45,
-    width: '80%',
-    borderWidth: 1,
-    borderRadius: 8,
-  },
-  confirmButton: {
-    borderWidth: 1,
-    borderRadius: 10,
-    width: 100,
-    height: 50,
-    alignItems: 'center',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
-    margin: 40
   },
 });

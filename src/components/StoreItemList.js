@@ -1,10 +1,47 @@
-import { useState } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useContext, useState } from 'react';
+import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { storeItems } from './Items';
+import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import { saveGame } from '../storage/saveGame';
 
 export default function StoreItemList() {
   const [quantities, setQuantities] = useState({});
   const items = Object.values(storeItems);
+
+  //The player's cash and inventory are shared with the phone's Inventory app through the context
+  const { money, changeMoney, inventory, changeInventory, data3, characterId } = useContext(CharacterCreateContext);
+
+  //Add up price x how many for every item in the basket
+  const total = items.reduce((sum, item) => sum + item.price * (quantities[item.itemName] || 0), 0);
+
+  const checkout = async () => {
+    if (total === 0) {
+      Alert.alert('Basket is empty', 'Tap + to add something first.');
+      return;
+    }
+    if (total > money) {
+      Alert.alert('Not enough cash', `This costs $${total.toFixed(2)} but you only have $${money.toFixed(2)}.`);
+      return;
+    }
+
+    //Copy the inventory and add each bought item's count on top of what we already had
+    const newInventory = { ...inventory };
+    for (const [itemName, count] of Object.entries(quantities)) {
+      if (count > 0) {
+        newInventory[itemName] = (newInventory[itemName] || 0) + count;
+      }
+    }
+    const newMoney = money - total;
+
+    changeMoney(newMoney);
+    changeInventory(newInventory);
+    setQuantities({}); //empty the basket
+
+    //Save right away so the purchase is still there after Load Game
+    await saveGame({ characterName: data3, characterId, money: newMoney, inventory: newInventory });
+
+    Alert.alert('Thanks for shopping!', `You have $${newMoney.toFixed(2)} left. Check the Inventory app on your phone.`);
+  };
 
   const changeQuantity = (itemName, change) => {
     setQuantities((current) => ({
@@ -60,9 +97,14 @@ export default function StoreItemList() {
           );
         }}
       />
+      {/* How much cash you have vs. what the basket costs */}
+      <View style={styles.totalsRow}>
+        <Text style={styles.totalsText}>Cash: ${money.toFixed(2)}</Text>
+        <Text style={styles.totalsText}>Total: ${total.toFixed(2)}</Text>
+      </View>
       <Pressable
         accessibilityRole="button"
-        onPress={() => {}}
+        onPress={checkout}
         style={({ pressed }) => [styles.checkoutButton, pressed && styles.pressedButton]}
       >
         <Text style={styles.checkoutText}>Checkout</Text>
@@ -134,6 +176,15 @@ const styles = StyleSheet.create({
     minWidth: 32,
     textAlign: 'center',
     fontSize: 16,
+    fontWeight: 'bold',
+  },
+  totalsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  totalsText: {
+    fontSize: 18,
     fontWeight: 'bold',
   },
   checkoutButton: {

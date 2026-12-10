@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlayerCharacter from '../components/PlayerCharacter';
@@ -8,10 +8,19 @@ const MAP_COORDINATE_SCALE = 8;
 const TOWN_IMAGE_WIDTH = 96 * MAP_COORDINATE_SCALE;
 const TOWN_IMAGE_HEIGHT = 32 * MAP_COORDINATE_SCALE;
 const TOWN_IMAGE_ASPECT_RATIO = TOWN_IMAGE_WIDTH / TOWN_IMAGE_HEIGHT;
-const STARTING_MAP_X = 64.1 * MAP_COORDINATE_SCALE;
+//Where the middle of each building's door is on the map (in map units, before scaling).
+//When you walk out of a building, Town scrolls so you're standing in front of it.
+const BUILDING_DOOR_MAP_X = {
+  Park: 8 * MAP_COORDINATE_SCALE,
+  Grocery: 34 * MAP_COORDINATE_SCALE,
+  House: 64.1 * MAP_COORDINATE_SCALE,
+};
 const PLAYER_BOTTOM_PADDING = 8;
 
-const Town = ({ navigation }) => {
+const Town = ({ navigation, route }) => {
+  //exitFrom says which building you just walked out of (House, Grocery...).
+  //The exit buttons in those buildings send it. If nothing was sent, start at the House.
+  const exitFrom = route.params?.exitFrom ?? 'House';
   const insets = useSafeAreaInsets();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [scrollX, setScrollX] = useState(0);
@@ -30,24 +39,39 @@ const Town = ({ navigation }) => {
           ? { route: 'House', label: 'Enter', accessibilityLabel: 'Enter house' }
           : null;
 
+  //Scroll the map so the player (who always stands in the middle of the screen)
+  //is in front of the given building's door.
+  const scrollToBuilding = (buildingName, contentWidth) => {
+    const doorMapX = BUILDING_DOOR_MAP_X[buildingName] ?? BUILDING_DOOR_MAP_X.House;
+    const maxScrollX = Math.max(0, contentWidth - viewport.width);
+    const targetScrollX = Math.max(
+      0,
+      Math.min(
+        maxScrollX,
+        (doorMapX * contentWidth) / TOWN_IMAGE_WIDTH - viewport.width / 2
+      )
+    );
+
+    scrollViewRef.current?.scrollTo({ x: targetScrollX, y: 0, animated: false });
+    setScrollX(targetScrollX);
+  };
+
+  //First time the map appears: jump to the building you came out of
   const handleContentSizeChange = (contentWidth) => {
     if (initialScrollApplied.current) {
       return;
     }
-
-    const maxScrollX = Math.max(0, contentWidth - viewport.width);
-    const initialScrollX = Math.max(
-      0,
-      Math.min(
-        maxScrollX,
-        (STARTING_MAP_X * contentWidth) / TOWN_IMAGE_WIDTH - viewport.width / 2
-      )
-    );
-
     initialScrollApplied.current = true;
-    scrollViewRef.current?.scrollTo({ x: initialScrollX, y: 0, animated: false });
-    setScrollX(initialScrollX);
+    scrollToBuilding(exitFrom, contentWidth);
   };
+
+  //Town stays alive underneath the other screens. When you exit a building, popTo brings this
+  //same Town back with new params, so this runs again and moves you in front of that building.
+  //(route.params becomes a brand new object on every exit, even from the same building.)
+  useEffect(() => {
+    if (!initialScrollApplied.current) return; //the first jump is handled by handleContentSizeChange
+    scrollToBuilding(exitFrom, mapWidth);
+  }, [route.params]);
 
   const handleLayout = ({ nativeEvent: { layout } }) => {
     setViewport((current) => {

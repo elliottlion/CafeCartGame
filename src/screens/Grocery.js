@@ -34,7 +34,9 @@ export default function Grocery({ navigation }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Exit to Town"
-          onPress={() => navigation.navigate('Town')}
+          //popTo goes BACK to the Town you came from (instead of stacking a new one on top),
+          //and exitFrom tells Town to put you in front of this building
+          onPress={() => navigation.popTo('Town', { exitFrom: 'Grocery' })}
           style={({ pressed }) => [styles.exitButton, pressed && styles.buttonPressed]}
         >
           <Image
