@@ -49,7 +49,7 @@ function RootNavigator() {
         <Stack.Screen name="Kitchen" component={Kitchen} />
       </Stack.Navigator>
       {/* No phone on the title screen (New Game / Load Game); it shows everywhere else */}
-      {currentScreen !== 'Home' && <PhoneButton navigation={navigation} />}
+      {currentScreen !== 'Home' && currentScreen !== 'StartScreen' && <PhoneButton navigation={navigation} />}
     </View>
   );
 }

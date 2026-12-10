@@ -2,7 +2,7 @@
 //The exit door button leads outside to Town.
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import PlayerCharacter from '../components/PlayerCharacter';
-
+import { handleEndOfDay } from '../components/Day';
 export default function House({ navigation }) {
   return (
     <View style={styles.container}>
@@ -14,7 +14,7 @@ export default function House({ navigation }) {
 
       {/* The player's character. bottomOffset lifts it so it stands above the EXIT button */}
       <PlayerCharacter bottomOffset={60} />
-
+      
       {/* This row stretches across the whole screen (left: 0, right: 0) and centers what's inside it,
           so the exit button sits in the middle on every phone size */}
       <View style={styles.exitRow}>
