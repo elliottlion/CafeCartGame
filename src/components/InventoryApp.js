@@ -1,14 +1,14 @@
 //The Inventory app on the phone.
 //Shows how much cash the player has and everything they've bought at the grocery store.
-//The cash and items live in CharacterCreateContext, so the shop and this app always agree.
+//The cash and items live in GameStateContext, so the shop and this app always agree.
 
 import { useContext } from 'react';
 import { Text, View, StyleSheet, ScrollView, Pressable, Image } from 'react-native';
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import GameStateContext from '../contexts/GameStateContext';
 import { storeItemsList } from './Items';
 
 const InventoryApp = (props) => {
-    const { money, inventory } = useContext(CharacterCreateContext);
+    const { money, inventory } = useContext(GameStateContext);
 
     //Object.entries turns it into a list of [name, count] pairs we can draw one by one,
     //and filter drops anything we have 0 of.

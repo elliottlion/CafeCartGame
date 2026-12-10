@@ -7,23 +7,38 @@
 import { useState, useCallback, useContext } from 'react';
 import { View, Text, Image, Pressable, StyleSheet, Alert } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import CharacterCreateContext, { STARTING_MONEY } from '../contexts/CharacterCreateContext';
+import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import GameStateContext, { STARTING_MONEY } from '../contexts/GameStateContext';
 import { getCharacterById } from '../data/characters';
-import { loadGame, hasSavedGame } from '../storage/saveGame';
+import { INITIAL_DAY } from '../components/Day';
+import { loadGame } from '../storage/saveGame';
 
 export default function Home({ navigation }) {
   //Functions from the shared character context, used to put a loaded save back into the game
-  const { changeCharacterName, changeCustomizationBool, changeCharacterId, changeMoney, changeInventory } = useContext(CharacterCreateContext);
+  const { changeCharacterName, changeCustomizationBool, changeCharacterId } = useContext(CharacterCreateContext);
+  const { changeDay, changeMoney, changeInventory } = useContext(GameStateContext);
 
   //Is there a save on the phone? Starts false until we've checked.
   const [saveExists, setSaveExists] = useState(false);
 
-  //useFocusEffect runs every time this screen comes into view (first open AND when you come
-  //back to Home), so the Load Game button is always up to date after a new save is made.
+  //Reload the saved game when Home comes into view so both the Load Game button and top bar
+  //reflect the persisted state after the app is reopened or a game is saved.
   useFocusEffect(
     useCallback(() => {
-      hasSavedGame().then(setSaveExists);
-    }, [])
+      let isFocused = true;
+      loadGame().then((save) => {
+        if (!isFocused) return;
+        setSaveExists(Boolean(save));
+        if (!save || !getCharacterById(save.characterId)) return;
+        changeDay(save.day ?? INITIAL_DAY);
+        changeMoney(save.money ?? STARTING_MONEY);
+        changeInventory(save.inventory ?? {});
+      });
+
+      return () => {
+        isFocused = false;
+      };
+    }, [changeDay, changeInventory, changeMoney])
   );
 
   //New Game: if a save already exists, ask first, because finishing a new character replaces it.
@@ -60,6 +75,7 @@ export default function Home({ navigation }) {
     changeCharacterName(save.characterName);
     changeCharacterId(save.characterId);
     //?? means "use the right side if the left side is missing", so a save without cash still works
+    changeDay(save.day ?? INITIAL_DAY);
     changeMoney(save.money ?? STARTING_MONEY);
     changeInventory(save.inventory ?? {});
     changeCustomizationBool(true);

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlayerCharacter from '../components/PlayerCharacter';
+import TopBar from '../components/TopBar';
 
 const TOWN_IMAGE = require('../img/Townlarge.png');
 const MAP_COORDINATE_SCALE = 8;
@@ -84,6 +85,7 @@ const Town = ({ navigation, route }) => {
 
   return (
     <View style={styles.container} onLayout={handleLayout}>
+      <TopBar />
       {viewport.height > 0 && (
         <ScrollView
           ref={scrollViewRef}
@@ -106,7 +108,7 @@ const Town = ({ navigation, route }) => {
       {viewport.height > 0 && (
         <View
           pointerEvents="none"
-          style={[styles.coordinates, { top: insets.top + 10 }]}
+          style={[styles.coordinates, { top: insets.top + 76 }]}
         >
           <Text style={styles.coordinatesText}>
             Map X: {playerMapX.toFixed(1)}
@@ -140,7 +142,7 @@ const Town = ({ navigation, route }) => {
         onPress={() => navigation.navigate('Locations')}
         style={({ pressed }) => [
           styles.mapButton,
-          { top: insets.top + 10 },
+          { top: insets.top + 76 },
           pressed && styles.mapButtonPressed,
         ]}
       >

@@ -1,7 +1,9 @@
 //a simple login and start game
 import {useState, useContext} from 'react';
 import { StyleSheet, Text, View, Pressable, Image } from 'react-native';
-import CharacterCreateContext, { STARTING_MONEY } from '../contexts/CharacterCreateContext';
+import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import GameStateContext, { STARTING_MONEY } from '../contexts/GameStateContext';
+import { INITIAL_DAY } from '../components/Day';
 import { saveGame } from '../storage/saveGame';
 //The four characters you can choose from (shared with PlayerCharacter, which draws the one you pick)
 import { characterOptions } from '../data/characters';
@@ -140,7 +142,8 @@ const StartScreen = ({navigation}) => {
     //This line below uses the data from context which if posted will print out the saved image
     //<Image source={{uri: data}} style={{width: 200, height: 300}}/>
     //data = saved character picture URI, data2 = finished customizing?, data3 = character name
-    const {data2, changeCustomizationBool, changeCharacterName, changeCharacterId, changeMoney, changeInventory} = useContext(CharacterCreateContext);
+    const {data2, changeCustomizationBool, changeCharacterName, changeCharacterId} = useContext(CharacterCreateContext);
+    const {changeDay, changeMoney, changeInventory} = useContext(GameStateContext);
 
     const [selectedCharacter, setSelectedCharacter] = useState(null);
 
@@ -153,6 +156,7 @@ const StartScreen = ({navigation}) => {
         changeCharacterName(selectedCharacter.name);
         changeCustomizationBool(true);
         //A new game starts with the starting cash and nothing in the inventory
+        changeDay(INITIAL_DAY);
         changeMoney(STARTING_MONEY);
         changeInventory({});
         //Write the new game to the phone's storage so Load Game can find it later.
@@ -160,8 +164,6 @@ const StartScreen = ({navigation}) => {
         await saveGame({
             characterName: selectedCharacter.name,
             characterId: selectedCharacter.id,
-            money: STARTING_MONEY,
-            inventory: {},
         });
         // replace swaps this screen for the House, so going back from the House
         // returns to Home instead of back into character creation

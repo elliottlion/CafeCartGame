@@ -13,6 +13,7 @@ import Grocery from './src/screens/Grocery';
 import Kitchen from './src/screens/Kitchen';
 import Locations from './src/screens/Locations';
 import { CharacterCreateProvider } from './src/contexts/CharacterCreateContext';
+import { GameStateProvider } from './src/contexts/GameStateContext';
 import PhoneButton from './src/components/PhoneButton';
 const Stack = createNativeStackNavigator();
 
@@ -43,7 +44,7 @@ function RootNavigator() {
         <Stack.Screen name="House" component={House} options={{ headerShown: false }} />
         <Stack.Screen name="Locations" component={Locations} options={{ title: 'Where to?' }} />
         <Stack.Screen name="Town" component={Town} options={{ headerShown: false }} />
-        <Stack.Screen name="Park" component={Park} />
+        <Stack.Screen name="Park" component={Park} options={{ headerShown: false }} />
         <Stack.Screen name="Cart" component={Cart} />
         <Stack.Screen name="Grocery" component={Grocery} options={{ headerShown: false }} />
         <Stack.Screen name="Kitchen" component={Kitchen} />
@@ -62,9 +63,11 @@ export default function App(){
       <StatusBar style = "auto" />
 
       <CharacterCreateProvider>
-        <NavigationContainer>
-          <RootNavigator />
-        </NavigationContainer>
+        <GameStateProvider>
+          <NavigationContainer>
+            <RootNavigator />
+          </NavigationContainer>
+        </GameStateProvider>
       </CharacterCreateProvider>
     </>
   );

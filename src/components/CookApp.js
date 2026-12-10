@@ -4,12 +4,11 @@
 
 import { useContext } from 'react';
 import { Alert, Text, View, StyleSheet, ScrollView, Pressable, Image } from 'react-native';
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
+import GameStateContext from '../contexts/GameStateContext';
 import { recipes } from '../data/recipes';
-import { saveGame } from '../storage/saveGame';
 
 const CookApp = (props) => {
-    const { money, changeMoney, inventory, changeInventory, data3, characterId } = useContext(CharacterCreateContext);
+    const { money, changeMoney, inventory, changeInventory } = useContext(GameStateContext);
 
     //How many of an item we own. Items we've never bought aren't in the inventory at all, so use 0.
     const howManyWeHave = (itemName) => inventory[itemName] || 0;
@@ -19,7 +18,7 @@ const CookApp = (props) => {
     const canCook = (recipe) =>
         recipe.ingredients.every((ingredient) => howManyWeHave(ingredient.itemName) >= ingredient.amount);
 
-    const cook = async (recipe) => {
+    const cook = (recipe) => {
         if (!canCook(recipe)) return; //the button is greyed out, but just in case
 
         //Copy the inventory, then take away each ingredient
@@ -31,9 +30,6 @@ const CookApp = (props) => {
 
         changeInventory(newInventory);
         changeMoney(newMoney);
-
-        //Save right away so the cooking is still counted after Load Game
-        await saveGame({ characterName: data3, characterId, money: newMoney, inventory: newInventory });
 
         //The popup title says "Burger cooked!" or "Tea brewed!", depending on the recipe's action word.
         const doneWord = recipe.action === 'Brew' ? 'brewed' : 'cooked';

@@ -3,6 +3,7 @@ import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PlayerCharacter from '../components/PlayerCharacter';
 import StoreItemList from '../components/StoreItemList';
+import TopBar from '../components/TopBar';
 
 export default function Grocery({ navigation }) {
   const insets = useSafeAreaInsets();
@@ -10,6 +11,7 @@ export default function Grocery({ navigation }) {
 
   return (
     <View style={styles.container}>
+      <TopBar />
       <Image
         source={require('../img/grocery.png')}
         style={styles.background}
@@ -19,7 +21,7 @@ export default function Grocery({ navigation }) {
 
       <PlayerCharacter bottomOffset={60} />
 
-      <View style={[styles.shopRow, { top: insets.top + 10 }]}>
+      <View style={[styles.shopRow, { top: insets.top + 80 }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open shop"

@@ -1,20 +1,19 @@
 import { useContext, useState } from 'react';
 import { Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { storeItems } from './Items';
-import CharacterCreateContext from '../contexts/CharacterCreateContext';
-import { saveGame } from '../storage/saveGame';
+import GameStateContext from '../contexts/GameStateContext';
 
 export default function StoreItemList() {
   const [quantities, setQuantities] = useState({});
   const items = Object.values(storeItems);
 
-  //The player's cash and inventory are shared with the phone's Inventory app through the context
-  const { money, changeMoney, inventory, changeInventory, data3, characterId } = useContext(CharacterCreateContext);
+  //The player's cash and inventory are shared with the phone's Inventory app through game state
+  const { money, changeMoney, inventory, changeInventory } = useContext(GameStateContext);
 
   //Add up price x how many for every item in the basket
   const total = items.reduce((sum, item) => sum + item.price * (quantities[item.itemName] || 0), 0);
 
-  const checkout = async () => {
+  const checkout = () => {
     if (total === 0) {
       Alert.alert('Basket is empty', 'Tap + to add something first.');
       return;
@@ -36,9 +35,6 @@ export default function StoreItemList() {
     changeMoney(newMoney);
     changeInventory(newInventory);
     setQuantities({}); //empty the basket
-
-    //Save right away so the purchase is still there after Load Game
-    await saveGame({ characterName: data3, characterId, money: newMoney, inventory: newInventory });
 
     Alert.alert('Thanks for shopping!', `You have $${newMoney.toFixed(2)} left. Check the Inventory app on your phone.`);
   };
