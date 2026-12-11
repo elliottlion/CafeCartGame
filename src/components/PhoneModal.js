@@ -10,7 +10,6 @@ import {Text, View, StyleSheet, FlatList, Pressable, Image} from 'react-native';
 import SettingsModal from './SettingsModal';
 import LearnStuff from './Learnstuff';
 import InventoryApp from './InventoryApp';
-import CookApp from './CookApp';
 
 const PhoneModual = (props) => {
   
@@ -40,16 +39,6 @@ const PhoneModual = (props) => {
           <Text>Inventory</Text>
           </View>
           )},
-        //Cook also uses an emoji icon (a frying pan) until someone draws a picture for it
-        {id: 'Cook', render: () => (<View style={styles.row}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Cook" onPress={() => {setSelectedApp('Cook')}}>
-            <View style={[styles.appIcon, styles.emojiIcon]}>
-              <Text style={styles.emojiIconText}>🍳</Text>
-            </View>
-          </Pressable>
-          <Text>Cook</Text>
-          </View>
-          )},
     ]
   
     const renderSelectedApp = () => {
@@ -57,7 +46,6 @@ const PhoneModual = (props) => {
             case 'CartSocial': return null; //Replace with <CartSocial/> make sure to add onclose
             case 'LearnStuff': return <LearnStuff onClose={() => setSelectedApp(null)}/>
             case 'Inventory': return <InventoryApp onClose={() => setSelectedApp(null)}/>
-            case 'Cook': return <CookApp onClose={() => setSelectedApp(null)}/>
             //onClose goes back to the phone's app list; closePhone puts the whole phone away
             case 'Settings': return <SettingsModal navigation={props.navigation} onClose={() => setSelectedApp(null)} closePhone={props.onClose}/>
             default: return null;
@@ -87,7 +75,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     padding: 20 ,
     //I assume that we are only covering part of the screen
-    //If not can change width and height to 100% and the zIndex can be removed
+    //If not you can change width and height to 100% and the zIndex can be removed
     zIndex: 5,
     width: '90%',
     height: '90%',

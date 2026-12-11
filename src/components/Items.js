@@ -14,7 +14,9 @@
 //then when quantity is displayed this will be used at the end 
 //but idk 
 class Items {
-    constructor (itemName,price,quantity,buyQuantity, itemTo,inventoryImage,cartImage,description){
+    //packSize is optional (it's 1 if you leave it off). It's how many go into your inventory
+    //when you buy ONE of this at the store, e.g. one 6pack of buns gives you 6 buns.
+    constructor (itemName,price,quantity,buyQuantity, itemTo,inventoryImage,cartImage,description, packSize = 1){
         this.itemName = itemName;
         //grocery store price, only for things we buy in grocery store
         this.price = price;
@@ -28,6 +30,8 @@ class Items {
         this.cartImage = cartImage; 
 
         this.description = description;
+
+        this.packSize = packSize;
     }
     
     
@@ -54,12 +58,24 @@ export const storeItems = {
     jarOfPickles : new Items("jar of pickles",3,0,20,items.pickles, require("../img/PickleJarSmall.png"), null, "a jar of pickles"),
     ketchupBottle : new Items("bottle of ketchup",3,0,20,items.ketchup, require("../img/KetchupBottleSmall.png"), null, "a bottle of ketchup"),
     tomato : new Items("tomato",1,0,8,items.tomatoSlices,require("../img/TomatoSmall.png"),null,"a tomato"),
-    packOfBeef : new Items("pack of beef",1,0,4,items.burgerPatty,require("../img/packOfMeatSmall.png"),null,"a 1lb pack of beef"),
-    packofBuns : new Items("6pack of buns", 3, 0, 6, items.bun,require("../img/packOfBunsSmall.png"),null, "a pack of 6 buns"),
+    //Buns and beef come in packs of 6: buying one puts 6 in your inventory (the last number)
+    packOfBeef : new Items("pack of beef",1,0,6,items.burgerPatty,require("../img/packOfMeatSmall.png"),null,"a 1lb pack of beef", 6),
+    packofBuns : new Items("6pack of buns", 3, 0, 6, items.bun,require("../img/packOfBunsSmall.png"),null, "a pack of 6 buns", 6),
     greenTeaPack : new Items("pack of green tea", 2, 0, 5, items.greenTeaBag, require("../img/CanofTeaSmall.png"), null, "a pack of looseleaf green tea"),
     bagofCoffee : new Items("Coffee",5,0,20,items.coffeePortion,require("../img/bagOfCoffeeSmall.png"),null,"a bag of ground coffee"),
 }
 export const storeItemsList = Object.values(storeItems);
+
+//The inventory keeps the store's name for things ("6pack of buns"), but for items that come in
+//packs each one in the inventory is a single piece. This gives the name of ONE piece to show
+//the player: "6pack of buns" -> "bun", "pack of beef" -> "burger patty". Other items keep their name.
+export function unitNameFor(itemName) {
+    const storeItem = storeItemsList.find((item) => item.itemName === itemName);
+    if (storeItem && storeItem.packSize > 1 && storeItem.itemTo) {
+        return storeItem.itemTo.itemName;
+    }
+    return itemName;
+}
 
 export default Items;
 

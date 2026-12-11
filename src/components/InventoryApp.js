@@ -5,7 +5,7 @@
 import { useContext } from 'react';
 import { Text, View, StyleSheet, ScrollView, Pressable, Image } from 'react-native';
 import GameStateContext from '../contexts/GameStateContext';
-import { storeItemsList } from './Items';
+import { storeItemsList, unitNameFor } from './Items';
 
 const InventoryApp = (props) => {
     const { money, inventory } = useContext(GameStateContext);
@@ -32,7 +32,8 @@ const InventoryApp = (props) => {
                                 {storeItem?.inventoryImage ? (
                                     <Image source={storeItem.inventoryImage} style={styles.itemImage} resizeMode="contain"/>
                                 ) : null}
-                                <Text style={styles.itemName}>{itemName}</Text>
+                                {/* "bun x6" reads better than "6pack of buns x6" */}
+                                <Text style={styles.itemName}>{unitNameFor(itemName)}</Text>
                                 <Text style={styles.itemCount}>x{count}</Text>
                             </View>
                         );

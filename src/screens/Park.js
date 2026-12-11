@@ -101,11 +101,11 @@ const Park = ({ navigation }) => {
         <View pointerEvents="box-none" style={styles.actionOverlay}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Cook"
+            accessibilityLabel="Go to Cart"
             onPress={() => navigation.navigate('Cart')}
             style={({ pressed }) => [styles.actionButton, pressed && styles.actionButtonPressed]}
           >
-            <Text style={styles.actionButtonText}>Cook</Text>
+            <Text style={styles.actionButtonText}>Go to Cart</Text>
           </Pressable>
         </View>
       )}

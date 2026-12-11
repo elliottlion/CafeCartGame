@@ -45,7 +45,8 @@ function RootNavigator() {
         <Stack.Screen name="Locations" component={Locations} options={{ title: 'Where to?' }} />
         <Stack.Screen name="Town" component={Town} options={{ headerShown: false }} />
         <Stack.Screen name="Park" component={Park} options={{ headerShown: false }} />
-        <Stack.Screen name="Cart" component={Cart} />
+        {/* The Cart has its own Exit button. Swipe-back is off so dragging food around can't close it by accident. */}
+        <Stack.Screen name="Cart" component={Cart} options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="Grocery" component={Grocery} options={{ headerShown: false }} />
         <Stack.Screen name="Kitchen" component={Kitchen} />
       </Stack.Navigator>

@@ -23,11 +23,13 @@ export default function StoreItemList() {
       return;
     }
 
-    //Copy the inventory and add each bought item's count on top of what we already had
+    //Copy the inventory and add each bought item's count on top of what we already had.
+    //Items that come in packs add packSize for each one bought (one 6pack of buns = 6 buns).
     const newInventory = { ...inventory };
     for (const [itemName, count] of Object.entries(quantities)) {
       if (count > 0) {
-        newInventory[itemName] = (newInventory[itemName] || 0) + count;
+        const packSize = items.find((item) => item.itemName === itemName)?.packSize ?? 1;
+        newInventory[itemName] = (newInventory[itemName] || 0) + count * packSize;
       }
     }
     const newMoney = money - total;
@@ -60,7 +62,11 @@ export default function StoreItemList() {
               <Image source={item.inventoryImage} style={styles.itemImage} resizeMode="contain" />
               <View style={styles.itemDetails}>
                 <Text style={styles.itemName}>{item.itemName}</Text>
-                <Text style={styles.itemPrice}>${item.price.toFixed(2)}</Text>
+                <Text style={styles.itemPrice}>
+                  ${item.price.toFixed(2)}
+                  {/* Packs tell you how many you get, e.g. "6 per pack" */}
+                  {item.packSize > 1 ? `  (${item.packSize} per pack)` : ''}
+                </Text>
               </View>
               <View style={styles.quantityControls}>
                 <Pressable
